@@ -3,6 +3,7 @@ import { WhatsAppButton } from "@/components/shop/WhatsAppButton/WhatsAppButton"
 import { LoginButton } from "@/components/LoginButton";
 import { HeroSlider } from "@/components/shop/HeroSlider/HeroSlider";
 import { StickyNav } from "@/components/shop/StickyNav";
+import { HeroWithPromo } from "@/components/shop/HeroWithPromo";
 import { CreditCard } from "lucide-react";
 import dbConnect from "@/lib/db";
 import { Product } from "@/lib/models/Product";
@@ -34,6 +35,9 @@ export default async function Home() {
           <button className="bg-[#FF97A4] text-white px-10 py-4 rounded-full font-bold text-lg hover:bg-[#B0004A] transition-all shadow-xl shadow-[#FF97A4]/20">
             Explorar Colección
           </button>
+          <div>
+            <HeroWithPromo locale="es" />
+          </div>
         </div>
       </section>
 
@@ -43,7 +47,7 @@ export default async function Home() {
       </div>
 
       {/* Product Grid */}
-      <section className="container mx-auto px-6 py-20">
+      <section id="catalogo" className="container mx-auto px-6 py-20">
         <div className="flex justify-between items-end mb-12">
           <div>
             <span className="text-[#FF97A4] text-xs font-black uppercase tracking-[0.2em]">Selección Premium</span>

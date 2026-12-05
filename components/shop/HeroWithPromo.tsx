@@ -12,36 +12,36 @@ const PROMO_THEMES = [
     imageUrl: "https://images.unsplash.com/photo-1548695607-9c73430ba065?auto=format&fit=crop&q=80&w=1000",
     badgeEs: "HOLIDAY SEASON",
     badgeEn: "HOLIDAY SEASON",
-    titleEs: "Colección Holiday • 15% OFF",
-    titleEn: "Holiday Collection • 15% OFF",
+    titleEs: "Colección Holiday • 3% OFF",
+    titleEn: "Holiday Collection • 3% OFF",
     headlineEs: "Regala Algo Especial Esta Temporada ♡",
     headlineEn: "Holiday Gifting Edition ♡",
-    subtitleEs: "Aprovecha 15% de descuento en arreglos florales seleccionados.",
-    subtitleEn: "Enjoy 15% off selected floral arrangements this holiday season.",
+    subtitleEs: "Aprovecha 3% de descuento en arreglos florales seleccionados.",
+    subtitleEn: "Enjoy 3% off selected floral arrangements this holiday season.",
   },
   {
     id: "winter",
     imageUrl: "https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?auto=format&fit=crop&q=80&w=1000",
     badgeEs: "WINTER EDITION",
     badgeEn: "WINTER EDITION",
-    titleEs: "Edición Invierno • 15% OFF",
-    titleEn: "Winter Edition • 15% OFF",
+    titleEs: "Edición Invierno • 3% OFF",
+    titleEn: "Winter Edition • 3% OFF",
     headlineEs: "Colección de Invierno Flowers For You ♡",
     headlineEn: "Winter Collection Flowers For You ♡",
-    subtitleEs: "Diseños de temporada con 15% OFF usando el cupón hoy.",
-    subtitleEn: "Seasonal designs with 15% OFF using your code today.",
+    subtitleEs: "Diseños de temporada con 3% OFF usando el cupón hoy.",
+    subtitleEn: "Seasonal designs with 3% OFF using your code today.",
   },
   {
     id: "vip",
     imageUrl: "https://images.unsplash.com/photo-1563241527-3004b7be0ffd?auto=format&fit=crop&q=80&w=1000",
     badgeEs: "BIENVENIDA VIP",
     badgeEn: "VIP WELCOME GIFT",
-    titleEs: "Beneficio VIP • 15% OFF",
-    titleEn: "VIP Benefit • 15% OFF",
+    titleEs: "Beneficio VIP • 3% OFF",
+    titleEn: "VIP Benefit • 3% OFF",
     headlineEs: "Un Regalo de Bienvenida Para Ti ♡",
     headlineEn: "A Welcome Gift For You ♡",
-    subtitleEs: "Disfruta 15% de descuento en tu compra de hoy.",
-    subtitleEn: "Enjoy 15% off your order today.",
+    subtitleEs: "Disfruta 3% de descuento en tu compra de hoy.",
+    subtitleEn: "Enjoy 3% off your order today.",
   },
 ];
 
@@ -74,7 +74,7 @@ export function HeroWithPromo({ locale = "es" }: { locale?: string }) {
         onClick={() => setIsOpen(true)}
         className="mt-4 inline-flex items-center gap-2 bg-pink-50 hover:bg-pink-100 text-[#D81B60] border border-pink-200 px-5 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-wider shadow-sm transition-all hover:scale-105 active:scale-95"
       >
-        <span>🏷️ 15% OFF • Ver Cupón</span>
+        <span>🏷️ 3% OFF • Ver Cupón</span>
       </button>
 
       <PromoLightboxModal
@@ -90,8 +90,8 @@ export function HeroWithPromo({ locale = "es" }: { locale?: string }) {
         ctaLabel={isSpanish ? "VER CATÁLOGO & USAR CUPÓN" : "SHOP NOW & USE COUPON"}
         ctaTargetId="catalogo"
         locale={locale}
-        couponCode="FFY15"
-        discountPercent={15}
+        couponCode="FFY3"
+        discountPercent={3}
       />
     </>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { X, Copy, Check, Tag, Sparkles, ArrowRight } from "lucide-react";
 
 export interface PromoLightboxModalProps {
@@ -38,6 +39,11 @@ export const PromoLightboxModal: React.FC<PromoLightboxModalProps> = ({
 }) => {
   const [copied, setCopied] = useState(false);
   const [showTooltip, setShowTooltip] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const isSpanish = locale === "es";
 
@@ -57,7 +63,7 @@ export const PromoLightboxModal: React.FC<PromoLightboxModalProps> = ({
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
   const handleCopy = async () => {
     try {
@@ -103,12 +109,12 @@ export const PromoLightboxModal: React.FC<PromoLightboxModalProps> = ({
     }
   };
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={isSpanish ? "Cupón de Descuento Especial" : "Special Discount Coupon"}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -271,6 +277,7 @@ export const PromoLightboxModal: React.FC<PromoLightboxModalProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

@@ -94,7 +94,15 @@ export default async function Home() {
           
           <div className="grid md:grid-cols-2 gap-8 text-center md:text-left">
             <p className="text-gray-400 font-bold text-sm uppercase tracking-widest">
-              © 2026 Flowers For You. Creado con pasión por Alonso de los Ríos.
+              © 2026 Flowers For You. Creado por{" "}
+              <a
+                href="https://alonsorios.dev"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="normal-case text-white underline underline-offset-4 hover:text-[#FF97A4] transition-colors"
+              >
+                alonsorios.dev
+              </a>
             </p>
             <div className="flex justify-center md:justify-end gap-4 items-center">
               <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Aceptamos:</span>

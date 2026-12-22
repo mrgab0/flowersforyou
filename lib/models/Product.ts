@@ -82,13 +82,13 @@ export function slugify(text: string) {
     .replace(/-+$/, ''); // Quita guiones finales
 }
 
-// Middleware para generar slug si cambia el nombre
-ProductSchema.pre('save', function(next) {
-  if (this.isModified('name')) {
-    const name = this.get('name') as string;
+// Middleware para generar slug solo si no fue asignado explícitamente
+ProductSchema.pre('save', function () {
+  const currentSlug = this.get('slug') as string | undefined;
+  const name = this.get('name') as string | undefined;
+  if (name && (!currentSlug || (this.isModified('name') && !this.isModified('slug')))) {
     this.set('slug', slugify(name));
   }
-  next();
 });
 
 export const Product = mongoose.models.Product || mongoose.model<IProduct>('Product', ProductSchema);

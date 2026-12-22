@@ -22,43 +22,97 @@ export async function fetchAddonsList() {
 export async function createProduct(formData: FormData) {
   try {
     await dbConnect();
-    const name = formData.get("name") as string;
-    const price = parseFloat(formData.get("price") as string) || 0;
-    const category = formData.get("category") as string;
-    const description = (formData.get("description") as string) || "";
-    const images = formData.getAll("images") as string[];
-    const stock = parseInt(formData.get("stock") as string) || 0;
-    const sku = (formData.get("sku") as string) || "";
-    
-    // Variantes y Floristería
-    const flowerCount = parseInt(formData.get("flowerCount") as string) || 0;
-    const bouquetType = (formData.get("bouquetType") as string) || "";
-    const badge = (formData.get("badge") as string) || "";
-    const addons = formData.getAll("addons") as string[];
-    const variants = formData.getAll("variants") as string[];
-    const availableColors = formData.getAll("availableColors") as string[];
 
-    // Stem tiers JSON
-    let stemTiers: any[] = [];
-    const stemTiersJson = formData.get("stemTiersJson") as string;
-    if (stemTiersJson) {
-      try {
-        stemTiers = JSON.parse(stemTiersJson);
-      } catch (_) {}
+    const name = String(formData.get("name") || "").trim();
+    if (!name) {
+      return { success: false, error: "El nombre del producto es obligatorio." };
     }
 
-    const featureLabels = formData.getAll("featureLabels") as string[];
-    const featureValues = formData.getAll("featureValues") as string[];
+    const rawPrice = String(formData.get("price") ?? "").trim();
+    const price = Number(rawPrice);
+    if (!rawPrice || !Number.isFinite(price) || price < 0) {
+      return { success: false, error: "El precio debe ser un número válido mayor o igual a 0." };
+    }
+
+    const category = String(formData.get("category") || "").trim();
+    if (!category) {
+      return { success: false, error: "La categoría es obligatoria." };
+    }
+
+    const description = String(formData.get("description") || "").trim();
+    if (!description) {
+      return { success: false, error: "La descripción del producto es obligatoria." };
+    }
+
+    const rawStock = String(formData.get("stock") ?? "0").trim();
+    const parsedStock = Number(rawStock);
+    if (rawStock !== "" && (!Number.isFinite(parsedStock) || parsedStock < 0)) {
+      return { success: false, error: "El stock debe ser un número válido mayor o igual a 0." };
+    }
+    const stock = rawStock === "" ? 0 : Math.trunc(parsedStock);
+
+    const sku = String(formData.get("sku") || "").trim();
+    const images = formData
+      .getAll("images")
+      .map((img) => String(img || "").trim())
+      .filter((img) => img !== "");
+
+    // Variantes y Floristería
+    const flowerCountRaw = parseInt(String(formData.get("flowerCount") || "0"), 10);
+    const flowerCount = Number.isFinite(flowerCountRaw) && flowerCountRaw >= 0 ? flowerCountRaw : 0;
+    const bouquetType = String(formData.get("bouquetType") || "").trim();
+    const badge = String(formData.get("badge") || "").trim();
+    const addons = formData
+      .getAll("addons")
+      .map((val) => String(val || "").trim())
+      .filter((val) => mongoose.isValidObjectId(val));
+    const variants = formData
+      .getAll("variants")
+      .map((val) => String(val || "").trim())
+      .filter((val) => mongoose.isValidObjectId(val));
+    const availableColors = formData
+      .getAll("availableColors")
+      .map((val) => String(val || "").trim())
+      .filter(Boolean);
+
+    // Stem tiers JSON
+    let stemTiers: Array<{ label: string; stems: number; price: number }> = [];
+    const stemTiersJson = String(formData.get("stemTiersJson") || "").trim();
+    if (stemTiersJson) {
+      try {
+        const parsed = JSON.parse(stemTiersJson);
+        if (Array.isArray(parsed)) {
+          stemTiers = parsed;
+        }
+      } catch {
+        return { success: false, error: "Formato inválido en opciones de cantidad de rosas (stem tiers)." };
+      }
+    }
+
+    const featureLabels = formData.getAll("featureLabels").map((v) => String(v || "").trim());
+    const featureValues = formData.getAll("featureValues").map((v) => String(v || "").trim());
     const features = featureLabels
-      .map((label, index) => ({ label, value: featureValues[index] }))
+      .map((label, index) => ({ label, value: featureValues[index] || "" }))
       .filter((f) => f.label && f.value);
+
+    // Resolver slug único antes de guardar (pre('save') respetará el slug asignado)
+    const baseSlug = slugify(name) || `producto-${Date.now().toString(36).slice(-6)}`;
+    let uniqueSlug = baseSlug;
+    const slugConflict = await Product.exists({ slug: uniqueSlug });
+    if (slugConflict) {
+      uniqueSlug = `${baseSlug}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const secondConflict = await Product.exists({ slug: uniqueSlug });
+      if (secondConflict) {
+        uniqueSlug = `${baseSlug}-${Date.now().toString(36).slice(-5)}`;
+      }
+    }
 
     const newProduct = new Product({
       name,
       price,
       category,
       description,
-      images: images.filter((img) => img && img.trim() !== ""),
+      images,
       stock,
       sku,
       flowerCount,
@@ -71,15 +125,31 @@ export async function createProduct(formData: FormData) {
       features,
       isActive: true,
       isDeleted: false,
-      slug: slugify(name),
+      slug: uniqueSlug,
     });
 
     const saved = await newProduct.save();
     revalidatePath("/admin/productos");
     revalidatePath("/");
-    return { success: true, id: saved._id.toString() };
-  } catch (error) {
+    revalidatePath("/es");
+    revalidatePath("/en");
+    if (saved.slug) {
+      revalidatePath(`/productos/${saved.slug}`);
+    }
+    return { success: true, id: saved._id.toString(), slug: saved.slug };
+  } catch (error: unknown) {
     console.error("Error al crear:", error);
+    const mongoErr = error as { code?: number; keyPattern?: Record<string, unknown>; name?: string; message?: string };
+    if (mongoErr?.code === 11000) {
+      const field = mongoErr.keyPattern ? Object.keys(mongoErr.keyPattern)[0] : "campo único";
+      return { success: false, error: `Ya existe un producto con ese ${field}.` };
+    }
+    if (mongoErr?.name === "ValidationError") {
+      return { success: false, error: `Datos inválidos: ${mongoErr.message || "revisa los campos requeridos."}` };
+    }
+    if (mongoErr?.name === "CastError") {
+      return { success: false, error: "Formato de dato inválido al crear el producto." };
+    }
     return { success: false, error: error instanceof Error ? error.message : "No se pudo guardar el producto" };
   }
 }

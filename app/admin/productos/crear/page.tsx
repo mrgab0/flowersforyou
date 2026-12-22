@@ -8,11 +8,12 @@ import { ImageUploader } from "@/components/admin/ImageUploader";
 import { AdminAddonManager } from "@/components/admin/AdminAddonManager";
 import { ProductFloralConfigurator } from "@/components/admin/ProductFloralConfigurator";
 import { AdminVariantManager } from "@/components/admin/AdminVariantManager";
-import { CheckCircle2, Eye, Edit3, ArrowLeft, Flower2 } from "lucide-react";
+import { CheckCircle2, AlertCircle, Eye, Edit3, ArrowLeft, Flower2 } from "lucide-react";
 import Link from "next/link";
 
 export default function CrearProductoPage() {
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successData, setSuccessData] = useState<{ success: boolean; id?: string } | null>(null);
   const [addons, setAddons] = useState<any[]>([]);
 
@@ -26,16 +27,60 @@ export default function CrearProductoPage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setLoading(true);
+    setErrorMsg(null);
 
     const formData = new FormData(e.currentTarget);
-    const result = await createProduct(formData);
+    const name = String(formData.get("name") || "").trim();
+    const sku = String(formData.get("sku") || "").trim();
+    const description = String(formData.get("description") || "").trim();
+    const priceRaw = String(formData.get("price") || "").trim();
+    const stockRaw = String(formData.get("stock") || "").trim();
 
-    setLoading(false);
-    if (result.success) {
-      setSuccessData(result);
-    } else {
-      alert("Hubo un error al guardar el producto.");
+    if (!name) {
+      setErrorMsg("El nombre del producto es obligatorio.");
+      return;
+    }
+    if (!sku) {
+      setErrorMsg("El SKU del producto es obligatorio.");
+      return;
+    }
+    const price = Number(priceRaw);
+    if (!priceRaw || !Number.isFinite(price) || price < 0) {
+      setErrorMsg("Ingresa un precio válido mayor o igual a 0.");
+      return;
+    }
+    const stock = Number(stockRaw);
+    if (!stockRaw || !Number.isFinite(stock) || stock < 0) {
+      setErrorMsg("Ingresa un stock válido mayor o igual a 0.");
+      return;
+    }
+    if (!description) {
+      setErrorMsg("La descripción del producto es obligatoria.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const result = await createProduct(formData);
+
+      if (result?.success) {
+        setSuccessData(result);
+      } else {
+        setErrorMsg(result?.error || "No se pudo guardar el producto. Intenta de nuevo.");
+      }
+    } catch (error) {
+      console.error("Error al crear producto:", error);
+      const message =
+        error instanceof Error ? error.message : "Error de conexión al guardar el producto.";
+      if (message.toLowerCase().includes("body") || message.includes("413") || message.toLowerCase().includes("limit")) {
+        setErrorMsg(
+          "Las imágenes son demasiado pesadas para enviarse juntas. Reduce el tamaño o cantidad de fotos e intenta de nuevo."
+        );
+      } else {
+        setErrorMsg(`Error al guardar el producto: ${message}`);
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -58,7 +103,17 @@ export default function CrearProductoPage() {
           </div>
         </div>
         
-        <form onSubmit={handleSubmit} className="space-y-6">
+        {errorMsg && (
+          <div
+            role="alert"
+            className="mb-6 flex items-start gap-2.5 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"
+          >
+            <AlertCircle size={18} className="shrink-0 mt-0.5" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-6" noValidate>
           {/* Nombre y SKU Auto-generador */}
           <ProductNameSkuInputs />
 

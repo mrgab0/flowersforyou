@@ -4,11 +4,17 @@ import "@/lib/models/Addon"; // Importación con efecto secundario para asegurar
 import { notFound } from "next/navigation";
 import { ProductDetail } from "@/components/shop/ProductDetail";
 
+export const dynamic = "force-dynamic";
+
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   await dbConnect();
   
   const resolvedParams = await params;
-  const productDoc = await Product.findOne({ slug: resolvedParams.slug }).populate('addons').lean();
+  const productDoc = await Product.findOne({
+    slug: resolvedParams.slug,
+    isDeleted: { $ne: true },
+    isActive: { $ne: false },
+  }).populate('addons').lean();
 
   if (!productDoc) {
     notFound();

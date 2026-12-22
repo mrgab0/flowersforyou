@@ -182,13 +182,22 @@ export async function restoreTrashItemAction(item: {
   try {
     await dbConnect();
     if (item.type === "product") {
-      await Product.findByIdAndUpdate(item.id, {
-        isDeleted: false,
-        deletedAt: null,
-        isActive: true,
-      });
+      const restored = await Product.findByIdAndUpdate(
+        item.id,
+        {
+          isDeleted: false,
+          deletedAt: null,
+          isActive: true,
+        },
+        { new: true }
+      ).lean<{ slug?: string }>();
       revalidatePath("/admin/productos");
       revalidatePath("/");
+      revalidatePath("/es");
+      revalidatePath("/en");
+      if (restored?.slug) {
+        revalidatePath(`/productos/${restored.slug}`);
+      }
     } else if (item.type === "addon") {
       await Addon.findByIdAndUpdate(item.id, {
         isDeleted: false,
@@ -224,6 +233,8 @@ export async function bulkRestoreTrashAction(
       );
       revalidatePath("/admin/productos");
       revalidatePath("/");
+      revalidatePath("/es");
+      revalidatePath("/en");
     }
 
     if (addonIds.length > 0) {
@@ -250,8 +261,14 @@ export async function permanentDeleteTrashItemAction(item: {
   try {
     await dbConnect();
     if (item.type === "product") {
-      await Product.findByIdAndDelete(item.id);
+      const deleted = await Product.findByIdAndDelete(item.id).lean<{ slug?: string }>();
       revalidatePath("/admin/productos");
+      revalidatePath("/");
+      revalidatePath("/es");
+      revalidatePath("/en");
+      if (deleted?.slug) {
+        revalidatePath(`/productos/${deleted.slug}`);
+      }
     } else if (item.type === "addon") {
       await Addon.findByIdAndDelete(item.id);
       revalidatePath("/admin/adicionales");
@@ -278,6 +295,9 @@ export async function bulkPermanentDeleteTrashAction(
     if (productIds.length > 0) {
       await Product.deleteMany({ _id: { $in: productIds } });
       revalidatePath("/admin/productos");
+      revalidatePath("/");
+      revalidatePath("/es");
+      revalidatePath("/en");
     }
 
     if (addonIds.length > 0) {
@@ -304,6 +324,9 @@ export async function emptyTrashAction(
       const res = await Product.deleteMany({ isDeleted: true });
       count += res.deletedCount || 0;
       revalidatePath("/admin/productos");
+      revalidatePath("/");
+      revalidatePath("/es");
+      revalidatePath("/en");
     }
 
     if (typeFilter === "all" || typeFilter === "addons") {

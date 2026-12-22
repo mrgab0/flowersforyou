@@ -352,13 +352,22 @@ export async function updateProduct(id: string, formData: FormData) {
 export async function deleteProduct(id: string) {
   await dbConnect();
   // Soft delete para permitir recuperación en la papelera
-  await Product.findByIdAndUpdate(id, {
-    isDeleted: true,
-    deletedAt: new Date(),
-  });
+  const deleted = await Product.findByIdAndUpdate(
+    id,
+    {
+      isDeleted: true,
+      deletedAt: new Date(),
+    },
+    { new: true }
+  ).lean<{ slug?: string }>();
   revalidatePath("/admin/productos");
   revalidatePath("/admin/papelera");
   revalidatePath("/");
+  revalidatePath("/es");
+  revalidatePath("/en");
+  if (deleted?.slug) {
+    revalidatePath(`/productos/${deleted.slug}`);
+  }
 }
 
 // --- CARGA MASIVA DE PRODUCTOS ---
@@ -413,6 +422,8 @@ export async function createBulkProducts(
     const inserted = await Product.insertMany(docsToInsert);
     revalidatePath("/admin/productos");
     revalidatePath("/");
+    revalidatePath("/es");
+    revalidatePath("/en");
 
     return {
       success: true,
@@ -461,6 +472,8 @@ export async function updateBulkBatch(
 
     revalidatePath("/admin/productos");
     revalidatePath("/");
+    revalidatePath("/es");
+    revalidatePath("/en");
     return { success: true };
   } catch (error: any) {
     console.error("Error en updateBulkBatch:", error);
@@ -482,6 +495,8 @@ export async function publishBulkBatch(productIds: string[]) {
 
     revalidatePath("/admin/productos");
     revalidatePath("/");
+    revalidatePath("/es");
+    revalidatePath("/en");
     return { success: true };
   } catch (error: any) {
     console.error("Error en publishBulkBatch:", error);

@@ -8,10 +8,15 @@ import { CreditCard } from "lucide-react";
 import dbConnect from "@/lib/db";
 import { Product } from "@/lib/models/Product";
 
+export const dynamic = "force-dynamic";
+
 export default async function Home() {
   await dbConnect();
-  // Obtenemos los productos reales, .lean() nos da objetos puros de JS
-  const products = await Product.find({}).lean();
+  // Obtenemos solo los productos activos y no eliminados
+  const products = await Product.find({
+    isDeleted: { $ne: true },
+    isActive: { $ne: false },
+  }).lean();
 
   return (
     <main className="min-h-screen bg-[#F9F9F9]">

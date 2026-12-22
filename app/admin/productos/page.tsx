@@ -3,9 +3,11 @@ import dbConnect from "@/lib/db";
 import { Product } from "@/lib/models/Product";
 import { deleteProduct } from "@/lib/actions/product";
 
+export const dynamic = "force-dynamic";
+
 export default async function InventarioAdmin() {
   await dbConnect();
-  const products = await Product.find({}).lean();
+  const products = await Product.find({ isDeleted: { $ne: true } }).lean();
 
   return (
     <div className="space-y-8">

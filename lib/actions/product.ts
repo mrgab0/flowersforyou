@@ -1,5 +1,6 @@
 "use server";
 
+import mongoose from "mongoose";
 import dbConnect from "@/lib/db";
 import { Product, slugify } from "@/lib/models/Product";
 import { Order } from "@/lib/models/Order";
@@ -85,65 +86,196 @@ export async function createProduct(formData: FormData) {
 
 export async function updateProduct(id: string, formData: FormData) {
   try {
-    await dbConnect();
-    const name = formData.get("name") as string;
-    const price = parseFloat(formData.get("price") as string) || 0;
-    const category = formData.get("category") as string;
-    const description = (formData.get("description") as string) || "";
-    const images = formData.getAll("images") as string[];
-    const stock = parseInt(formData.get("stock") as string) || 0;
-    const sku = (formData.get("sku") as string) || "";
-    
-    const flowerCount = parseInt(formData.get("flowerCount") as string) || 0;
-    const bouquetType = (formData.get("bouquetType") as string) || "";
-    const badge = (formData.get("badge") as string) || "";
-    const addons = formData.getAll("addons") as string[];
-    const variants = formData.getAll("variants") as string[];
-    const availableColors = formData.getAll("availableColors") as string[];
-
-    let stemTiers: any[] = [];
-    const stemTiersJson = formData.get("stemTiersJson") as string;
-    if (stemTiersJson) {
-      try {
-        stemTiers = JSON.parse(stemTiersJson);
-      } catch (_) {}
+    if (!mongoose.isValidObjectId(id)) {
+      return { success: false, error: "ID de producto inválido." };
     }
 
-    const featureLabels = formData.getAll("featureLabels") as string[];
-    const featureValues = formData.getAll("featureValues") as string[];
-    const features = featureLabels
-      .map((label, index) => ({ label, value: featureValues[index] }))
-      .filter((f) => f.label && f.value);
+    await dbConnect();
+
+    const existing = await Product.findById(id).lean<{ _id: mongoose.Types.ObjectId; name?: string; slug?: string }>();
+    if (!existing) {
+      return { success: false, error: "El producto no existe o fue eliminado." };
+    }
+
+    const updatePayload: Record<string, unknown> = {};
+
+    if (formData.has("name")) {
+      const name = String(formData.get("name") || "").trim();
+      if (!name) {
+        return { success: false, error: "El nombre del producto es obligatorio." };
+      }
+      updatePayload.name = name;
+
+      if (name !== existing.name) {
+        const baseSlug = slugify(name) || `producto-${id.slice(-6)}`;
+        let candidateSlug = baseSlug;
+        const conflict = await Product.exists({ slug: candidateSlug, _id: { $ne: id } });
+        if (conflict) {
+          candidateSlug = `${baseSlug}-${id.slice(-4)}`;
+          const secondConflict = await Product.exists({ slug: candidateSlug, _id: { $ne: id } });
+          if (secondConflict) {
+            candidateSlug = `${baseSlug}-${Date.now().toString(36).slice(-4)}`;
+          }
+        }
+        updatePayload.slug = candidateSlug;
+      } else if (!existing.slug) {
+        updatePayload.slug = slugify(name) || `producto-${id.slice(-6)}`;
+      }
+    }
+
+    if (formData.has("price")) {
+      const rawPrice = String(formData.get("price") ?? "").trim();
+      const price = Number(rawPrice);
+      if (!rawPrice || !Number.isFinite(price) || price < 0) {
+        return { success: false, error: "El precio debe ser un número válido mayor o igual a 0." };
+      }
+      updatePayload.price = price;
+    }
+
+    if (formData.has("category")) {
+      const category = String(formData.get("category") || "").trim();
+      if (!category) {
+        return { success: false, error: "La categoría es obligatoria." };
+      }
+      updatePayload.category = category;
+    }
+
+    if (formData.has("description")) {
+      const description = String(formData.get("description") || "").trim();
+      if (!description) {
+        return { success: false, error: "La descripción del producto es obligatoria." };
+      }
+      updatePayload.description = description;
+    }
+
+    if (formData.has("images") || formData.has("hasImagesField")) {
+      const images = formData
+        .getAll("images")
+        .map((img) => String(img || "").trim())
+        .filter((img) => img !== "");
+      if (images.length === 0) {
+        return { success: false, error: "Debes mantener al menos una imagen del producto." };
+      }
+      updatePayload.images = images;
+    }
+
+    if (formData.has("stock")) {
+      const rawStock = String(formData.get("stock") ?? "").trim();
+      const stock = Number(rawStock);
+      if (!rawStock || !Number.isFinite(stock) || stock < 0) {
+        return { success: false, error: "El stock debe ser un número válido mayor o igual a 0." };
+      }
+      updatePayload.stock = Math.trunc(stock);
+    }
+
+    if (formData.has("sku")) {
+      updatePayload.sku = String(formData.get("sku") || "").trim();
+    }
+
+    if (formData.has("flowerCount")) {
+      const flowerCount = parseInt(String(formData.get("flowerCount") || "0"), 10);
+      if (Number.isFinite(flowerCount) && flowerCount >= 0) {
+        updatePayload.flowerCount = flowerCount;
+      }
+    }
+
+    if (formData.has("bouquetType")) {
+      updatePayload.bouquetType = String(formData.get("bouquetType") || "").trim();
+    }
+
+    if (formData.has("badge")) {
+      updatePayload.badge = String(formData.get("badge") || "").trim();
+    }
+
+    if (formData.has("addons") || formData.has("hasAddonsField")) {
+      updatePayload.addons = formData
+        .getAll("addons")
+        .map((val) => String(val || "").trim())
+        .filter((val) => mongoose.isValidObjectId(val));
+    }
+
+    if (formData.has("variants") || formData.has("hasVariantsField")) {
+      updatePayload.variants = formData
+        .getAll("variants")
+        .map((val) => String(val || "").trim())
+        .filter((val) => mongoose.isValidObjectId(val));
+    }
+
+    if (formData.has("availableColors") || formData.has("hasFloralConfig")) {
+      updatePayload.availableColors = formData
+        .getAll("availableColors")
+        .map((val) => String(val || "").trim())
+        .filter(Boolean);
+    }
+
+    if (formData.has("stemTiersJson")) {
+      const stemTiersJson = String(formData.get("stemTiersJson") || "").trim();
+      if (stemTiersJson) {
+        try {
+          const parsed = JSON.parse(stemTiersJson);
+          if (Array.isArray(parsed)) {
+            updatePayload.stemTiers = parsed;
+          }
+        } catch {
+          return { success: false, error: "Formato inválido en opciones de cantidad de rosas (stem tiers)." };
+        }
+      } else {
+        updatePayload.stemTiers = [];
+      }
+    }
+
+    if (formData.has("featureLabels") || formData.has("hasFeaturesField")) {
+      const featureLabels = formData.getAll("featureLabels").map((v) => String(v || "").trim());
+      const featureValues = formData.getAll("featureValues").map((v) => String(v || "").trim());
+      updatePayload.features = featureLabels
+        .map((label, index) => ({ label, value: featureValues[index] || "" }))
+        .filter((f) => f.label && f.value);
+    }
+
+    if (Object.keys(updatePayload).length === 0) {
+      return { success: false, error: "No se recibieron campos para actualizar." };
+    }
 
     const updated = await Product.findByIdAndUpdate(
       id,
-      {
-        name,
-        price,
-        category,
-        description,
-        images: images.filter((img) => img && img.trim() !== ""),
-        stock,
-        sku,
-        flowerCount,
-        bouquetType,
-        badge,
-        addons,
-        variants,
-        availableColors,
-        stemTiers,
-        features,
-        slug: slugify(name),
-      },
-      { new: true }
+      { $set: updatePayload },
+      { new: true, runValidators: true }
     );
 
+    if (!updated) {
+      return { success: false, error: "No se encontró el producto para actualizar." };
+    }
+
     revalidatePath("/admin/productos");
+    revalidatePath(`/admin/productos/editar/${id}`);
     revalidatePath("/");
-    return { success: true, id: updated?._id.toString() };
-  } catch (error) {
+    revalidatePath("/es");
+    revalidatePath("/en");
+    if (existing.slug) {
+      revalidatePath(`/productos/${existing.slug}`);
+    }
+    if (updated.slug && updated.slug !== existing.slug) {
+      revalidatePath(`/productos/${updated.slug}`);
+    }
+
+    return { success: true, id: updated._id.toString(), slug: updated.slug };
+  } catch (error: unknown) {
     console.error("Error al editar:", error);
-    return { success: false, error: error instanceof Error ? error.message : "No se pudo actualizar el producto" };
+    const mongoErr = error as { code?: number; keyPattern?: Record<string, unknown>; name?: string; message?: string };
+    if (mongoErr?.code === 11000) {
+      const field = mongoErr.keyPattern ? Object.keys(mongoErr.keyPattern)[0] : "campo único";
+      return { success: false, error: `Ya existe otro producto con ese ${field}.` };
+    }
+    if (mongoErr?.name === "ValidationError") {
+      return { success: false, error: `Datos inválidos: ${mongoErr.message || "revisa los campos requeridos."}` };
+    }
+    if (mongoErr?.name === "CastError") {
+      return { success: false, error: "Formato de dato inválido al actualizar el producto." };
+    }
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "No se pudo actualizar el producto",
+    };
   }
 }
 

@@ -2,32 +2,71 @@
 
 import dbConnect from "@/lib/db";
 import { Order } from "@/lib/models/Order";
+import { DeliveryOptionModel } from "@/lib/models/DeliveryOption";
 import { EmailMessage } from "@/lib/models/EmailMessage";
 import { sendEmail, getCorporateEmailConfig } from "@/lib/email";
 import {
   DEFAULT_DELIVERY_OPTIONS,
+  calculateDeliveryFee,
   calculateOrderTotals,
   getCartItemUnitPrice,
 } from "@/lib/deliveryOptions";
 import { revalidatePath } from "next/cache";
 
-function resolveDeliveryFee(orderData: any): { deliveryMethod: string; deliveryFee: number } {
-  const byId = orderData?.deliveryId
-    ? DEFAULT_DELIVERY_OPTIONS.find((opt) => opt.id === orderData.deliveryId)
-    : undefined;
-  const byTitle = orderData?.deliveryMethod
-    ? DEFAULT_DELIVERY_OPTIONS.find((opt) => opt.title === orderData.deliveryMethod)
-    : undefined;
-  const matched = byId || byTitle;
+async function resolveDeliveryFee(orderData: any): Promise<{
+  deliveryMethod: string;
+  deliveryFee: number;
+  distanceMiles: number;
+}> {
+  const distanceMilesRaw = Number(orderData?.distanceMiles);
+  const distanceMiles =
+    Number.isFinite(distanceMilesRaw) && distanceMilesRaw > 0
+      ? Math.round(distanceMilesRaw * 10) / 10
+      : 0;
+
+  let matched: any = null;
+  try {
+    if (orderData?.deliveryOptionId) {
+      matched = await DeliveryOptionModel.findById(orderData.deliveryOptionId).lean();
+    }
+    if (!matched && orderData?.deliveryId) {
+      matched = await DeliveryOptionModel.findOne({ slugId: orderData.deliveryId }).lean();
+    }
+    if (!matched && orderData?.deliveryMethod) {
+      matched = await DeliveryOptionModel.findOne({ title: orderData.deliveryMethod }).lean();
+    }
+  } catch {
+    // Fallback a defaults si deliveryOptionId no es ObjectId
+  }
+
+  if (!matched) {
+    matched =
+      DEFAULT_DELIVERY_OPTIONS.find((opt) => opt.id === orderData?.deliveryId) ||
+      DEFAULT_DELIVERY_OPTIONS.find((opt) => opt.title === orderData?.deliveryMethod);
+  }
 
   if (matched) {
-    return { deliveryMethod: matched.title, deliveryFee: matched.extraPrice };
+    const fee = calculateDeliveryFee(
+      {
+        id: matched.slugId || matched.id || "",
+        title: matched.title,
+        extraPrice: Number(matched.extraPrice) || 0,
+        pricePerMile: Number(matched.pricePerMile) || 0,
+      },
+      distanceMiles
+    );
+    return {
+      deliveryMethod: matched.title,
+      deliveryFee: fee,
+      distanceMiles,
+    };
   }
 
   const fallbackFee = Number(orderData?.deliveryFee);
   return {
     deliveryMethod: String(orderData?.deliveryMethod || "Envío Estándar"),
     deliveryFee: Number.isFinite(fallbackFee) && fallbackFee >= 0 ? fallbackFee : 0,
+    distanceMiles,
   };
 }
 
@@ -161,7 +200,7 @@ export async function createOrder(orderData: any, existingOrderId?: string) {
       return { success: false, error: "Tu carrito está vacío." };
     }
 
-    const { deliveryMethod, deliveryFee } = resolveDeliveryFee(orderData);
+    const { deliveryMethod, deliveryFee, distanceMiles } = await resolveDeliveryFee(orderData);
     const { subtotal, taxAmount, total } = calculateOrderTotals(items, deliveryFee);
 
     let savedOrder: any;
@@ -189,6 +228,7 @@ export async function createOrder(orderData: any, existingOrderId?: string) {
             orderId: newOrderId,
             deliveryMethod,
             deliveryFee,
+            distanceMiles,
             taxAmount,
             items,
             total,
@@ -206,6 +246,7 @@ export async function createOrder(orderData: any, existingOrderId?: string) {
         orderId: `FFY-${randomSuffix}-1`,
         deliveryMethod,
         deliveryFee,
+        distanceMiles,
         taxAmount,
         items,
         total,

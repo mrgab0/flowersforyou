@@ -10,7 +10,8 @@ import {
   Upload,
   Printer,
   Sparkles,
-  ExternalLink
+  ExternalLink,
+  Truck
 } from "lucide-react";
 import { LoginButton } from "@/components/LoginButton";
 
@@ -80,6 +81,13 @@ export default function AdminPage() {
       href: "/admin/sliders",
       icon: Sliders,
       color: "from-stone-600 to-stone-700",
+    },
+    {
+      title: "Opciones de Delivery / Entregas",
+      desc: "Configura tarifas base, costo por milla ($/milla) y retiro en tienda.",
+      href: "/admin/entregas",
+      icon: Truck,
+      color: "from-pink-500 to-rose-500",
     },
   ];
 

@@ -2,14 +2,25 @@
 
 import { useCart } from "@/components/shop/Cart/CartContext";
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createOrder } from "@/lib/actions/order";
+import { getDeliveryOptions } from "@/lib/actions/delivery";
 import {
   DEFAULT_DELIVERY_OPTIONS,
+  DeliveryOption,
+  calculateDeliveryFee,
   calculateOrderTotals,
   getCartItemUnitPrice,
 } from "@/lib/deliveryOptions";
-import { AlertCircle, Truck, Store, Mail, MessageSquareHeart } from "lucide-react";
+import {
+  AlertCircle,
+  Truck,
+  Store,
+  Mail,
+  MessageSquareHeart,
+  MapPin,
+  Loader2,
+} from "lucide-react";
 
 const PaymentLogos = {
   zelle: (
@@ -43,6 +54,22 @@ const PaymentLogos = {
 };
 
 const STORE_ADDRESS = "Retiro en tienda: 6705 Fairway Dr, Houston, TX 77087";
+const STORE_LAT = 29.7027;
+const STORE_LNG = -95.2936;
+
+function calculateHaversineMiles(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 3958.8;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.round(R * c * 1.25 * 10) / 10;
+}
 
 export default function CheckoutPage() {
   const { cartItems, clearCart, updateAddonCustomText } = useCart();
@@ -50,16 +77,22 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [selectedPayment, setSelectedPayment] = useState("");
+  const [deliveryOptions, setDeliveryOptions] = useState<DeliveryOption[]>(DEFAULT_DELIVERY_OPTIONS);
   const [selectedDeliveryId, setSelectedDeliveryId] = useState<string>(
-    DEFAULT_DELIVERY_OPTIONS[0].id
+    DEFAULT_DELIVERY_OPTIONS[1]?.id || DEFAULT_DELIVERY_OPTIONS[0].id
   );
 
-  // Estados para el auto-llenado controlado
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [cardMessage, setCardMessage] = useState("");
+
+  const [distanceMiles, setDistanceMiles] = useState<number>(0);
+  const [destLat, setDestLat] = useState<number>(STORE_LAT);
+  const [destLng, setDestLng] = useState<number>(STORE_LNG);
+  const [calculatingMiles, setCalculatingMiles] = useState(false);
+  const lastGeocodedRef = useRef<string>("");
 
   useEffect(() => {
     try {
@@ -70,17 +103,82 @@ export default function CheckoutPage() {
     } catch {
       // Ignorar si localStorage no está disponible
     }
+
+    async function loadOptions() {
+      const res = await getDeliveryOptions();
+      if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
+        setDeliveryOptions(res.data);
+        const firstOpt = res.data[0];
+        setSelectedDeliveryId(firstOpt._id || firstOpt.id);
+      }
+    }
+    loadOptions();
   }, []);
 
   const selectedDelivery =
-    DEFAULT_DELIVERY_OPTIONS.find((opt) => opt.id === selectedDeliveryId) ||
+    deliveryOptions.find((opt) => (opt._id || opt.id) === selectedDeliveryId) ||
+    deliveryOptions[0] ||
     DEFAULT_DELIVERY_OPTIONS[0];
 
-  const isPickup = selectedDelivery.id === "pickup";
+  const isPickup =
+    selectedDelivery.id === "pickup" ||
+    selectedDelivery.title.toLowerCase().includes("retiro en tienda");
+
+  const geocodeMiles = async (rawAddress: string) => {
+    const clean = rawAddress.trim();
+    if (clean.length < 5) return;
+    lastGeocodedRef.current = clean;
+    setCalculatingMiles(true);
+
+    try {
+      const query = clean.toLowerCase().includes("houston")
+        ? `${clean}, USA`
+        : `${clean}, Houston, TX, USA`;
+      const viewbox = `${STORE_LNG - 1.2},${STORE_LAT + 1.2},${STORE_LNG + 1.2},${STORE_LAT - 1.2}`;
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
+          query
+        )}&limit=1&viewbox=${viewbox}`
+      );
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) {
+        const lat = parseFloat(data[0].lat);
+        const lng = parseFloat(data[0].lon);
+        const miles = calculateHaversineMiles(STORE_LAT, STORE_LNG, lat, lng);
+        if (Number.isFinite(miles) && miles <= 120) {
+          setDestLat(lat);
+          setDestLng(lng);
+          setDistanceMiles(miles);
+          return;
+        }
+      }
+      setDistanceMiles(0);
+    } catch {
+      setDistanceMiles(0);
+    } finally {
+      setCalculatingMiles(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isPickup) return;
+    const trimmed = address.trim();
+    if (trimmed.length < 6 || trimmed === lastGeocodedRef.current) return;
+
+    const timer = setTimeout(() => {
+      void geocodeMiles(trimmed);
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [address, isPickup]);
+
+  const computedDeliveryFee = calculateDeliveryFee(
+    selectedDelivery,
+    isPickup ? 0 : distanceMiles
+  );
 
   const { subtotal, taxAmount, deliveryFee, total } = calculateOrderTotals(
     cartItems,
-    selectedDelivery.extraPrice
+    computedDeliveryFee
   );
 
   const paymentMethods = [
@@ -144,7 +242,11 @@ export default function CheckoutPage() {
       customerEmail: trimmedEmail,
       customerPhone: trimmedPhone,
       address: trimmedAddress,
+      destLat: isPickup ? STORE_LAT : destLat,
+      destLng: isPickup ? STORE_LNG : destLng,
+      distanceMiles: isPickup ? 0 : distanceMiles,
       googleMapsUrl,
+      deliveryOptionId: selectedDelivery._id,
       deliveryId: selectedDelivery.id,
       deliveryMethod: selectedDelivery.title,
       deliveryFee,
@@ -204,7 +306,6 @@ export default function CheckoutPage() {
       )}
 
       <div className="grid md:grid-cols-12 gap-8">
-        {/* Formulario de Datos */}
         <div className="md:col-span-7 bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-100">
           <h2 className="text-xl sm:text-2xl font-bold mb-6 text-[#1A1C1C]">
             1. Datos del Comprador y Entrega
@@ -242,18 +343,24 @@ export default function CheckoutPage() {
               required
             />
 
-            {/* Opciones de Delivery */}
+            {/* Opciones de Delivery (VIP, Normal, Retiro en Tienda) */}
             <div className="pt-2 space-y-3">
               <h3 className="font-bold text-sm uppercase tracking-wider text-gray-500 flex items-center gap-2">
                 <Truck size={16} className="text-[#D81B60]" />
                 <span>2. Opciones de Delivery / Entrega</span>
               </h3>
               <div className="grid grid-cols-1 gap-2.5">
-                {DEFAULT_DELIVERY_OPTIONS.filter((opt) => opt.isActive).map((opt) => {
-                  const isSelected = selectedDeliveryId === opt.id;
+                {deliveryOptions.map((opt) => {
+                  const keyId = opt._id || opt.id;
+                  const isSelected = (selectedDelivery._id || selectedDelivery.id) === keyId;
+                  const optIsPickup =
+                    opt.id === "pickup" ||
+                    opt.title.toLowerCase().includes("retiro en tienda");
+                  const estFee = calculateDeliveryFee(opt, optIsPickup ? 0 : distanceMiles);
+
                   return (
                     <label
-                      key={opt.id}
+                      key={keyId}
                       className={`flex items-start justify-between gap-3 p-3.5 border-2 rounded-xl cursor-pointer transition-all ${
                         isSelected
                           ? "border-[#D81B60] bg-[#FDF2F7]"
@@ -264,9 +371,9 @@ export default function CheckoutPage() {
                         <input
                           type="radio"
                           name="deliveryOption"
-                          value={opt.id}
+                          value={keyId}
                           checked={isSelected}
-                          onChange={() => setSelectedDeliveryId(opt.id)}
+                          onChange={() => setSelectedDeliveryId(keyId)}
                           className="mt-1 accent-[#D81B60]"
                         />
                         <div>
@@ -281,10 +388,17 @@ export default function CheckoutPage() {
                             )}
                           </div>
                           <p className="text-xs text-gray-500 mt-0.5">{opt.description}</p>
+                          {!optIsPickup && (
+                            <p className="text-[11px] text-purple-700 font-semibold mt-1">
+                              Base ${Number(opt.extraPrice || 0).toFixed(2)} + $
+                              {Number(opt.pricePerMile || 0).toFixed(2)}/milla
+                              {distanceMiles > 0 ? ` (${distanceMiles} mi)` : ""}
+                            </p>
+                          )}
                         </div>
                       </div>
                       <span className="font-extrabold text-sm text-[#D81B60] shrink-0">
-                        {opt.extraPrice > 0 ? `+$${opt.extraPrice.toFixed(2)}` : "Gratis"}
+                        {estFee > 0 ? `+$${estFee.toFixed(2)}` : "Gratis"}
                       </span>
                     </label>
                   );
@@ -300,14 +414,41 @@ export default function CheckoutPage() {
                 </span>
               </div>
             ) : (
-              <textarea
-                name="address"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder="Dirección de Envío Completa (calle, número, apto, ciudad, ZIP) *"
-                className="w-full p-3 border rounded-xl h-24 focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
-                required
-              />
+              <div className="space-y-2">
+                <textarea
+                  name="address"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="Dirección de Envío Completa (calle, número, apto, ciudad, ZIP) *"
+                  className="w-full p-3 border rounded-xl h-24 focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
+                  required
+                />
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin size={13} className="text-[#D81B60]" />
+                    {calculatingMiles ? (
+                      <span className="inline-flex items-center gap-1">
+                        <Loader2 size={12} className="animate-spin" /> Calculando millas...
+                      </span>
+                    ) : distanceMiles > 0 ? (
+                      <span>
+                        Distancia estimada: <strong className="text-[#1A1C1C]">{distanceMiles} millas</strong>
+                      </span>
+                    ) : (
+                      <span>Ingresa tu dirección para calcular millas desde boutique</span>
+                    )}
+                  </span>
+                  {address.trim().length >= 5 && (
+                    <button
+                      type="button"
+                      onClick={() => void geocodeMiles(address)}
+                      className="text-[#D81B60] font-bold hover:underline"
+                    >
+                      Recalcular millas
+                    </button>
+                  )}
+                </div>
+              </div>
             )}
 
             <div className="space-y-1.5">
@@ -324,7 +465,6 @@ export default function CheckoutPage() {
               />
             </div>
 
-            {/* Información de Pago */}
             <div className="pt-2 space-y-3">
               <h3 className="font-bold text-sm uppercase tracking-wider text-gray-500">
                 3. Información de Pago
@@ -458,7 +598,10 @@ export default function CheckoutPage() {
                 </div>
 
                 <div className="flex justify-between">
-                  <span>{selectedDelivery.title}</span>
+                  <span>
+                    {selectedDelivery.title}
+                    {!isPickup && distanceMiles > 0 ? ` (${distanceMiles} mi)` : ""}
+                  </span>
                   <span className="font-semibold text-[#D81B60]">
                     {deliveryFee > 0 ? `+$${deliveryFee.toFixed(2)}` : "Gratis"}
                   </span>

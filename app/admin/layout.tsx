@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Package, Flower2, Layers, QrCode, Trash2, BarChart3, Sliders, ExternalLink } from "lucide-react";
+import { Package, Flower2, Layers, QrCode, Trash2, BarChart3, Sliders, ExternalLink, Truck } from "lucide-react";
 
 export const runtime = 'nodejs';
 
@@ -76,6 +76,14 @@ export default async function AdminLayout({
             >
               <Sliders size={15} />
               <span>Sliders</span>
+            </Link>
+
+            <Link
+              href="/admin/entregas"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-pink-50 hover:text-[#D81B60] transition"
+            >
+              <Truck size={15} />
+              <span>Entregas</span>
             </Link>
 
             <Link

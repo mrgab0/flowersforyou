@@ -1,4 +1,5 @@
 export interface DeliveryOption {
+  _id?: string;
   id: string;
   title: string;
   description: string;
@@ -15,30 +16,6 @@ export const SALES_TAX_RATE = 0.0825;
 
 export const DEFAULT_DELIVERY_OPTIONS: DeliveryOption[] = [
   {
-    id: "standard_3h",
-    title: "Entrega Estándar 🚚",
-    description: "Envío regular garantizado en un rango de 3 horas.",
-    estimatedTimeMinutes: 180,
-    estimatedTimeLabel: "3 Horas",
-    extraPrice: 5.0,
-    pricePerMile: 1.25,
-    badge: "Popular",
-    iconName: "Truck",
-    isActive: true,
-  },
-  {
-    id: "express_60min",
-    title: "Entrega Rápida Prioritaria 🚀",
-    description: "Despacho prioritario en 1 hora aproximadamente.",
-    estimatedTimeMinutes: 60,
-    estimatedTimeLabel: "1 Hora",
-    extraPrice: 10.0,
-    pricePerMile: 2.0,
-    badge: "Recomendado 🔥",
-    iconName: "Rocket",
-    isActive: true,
-  },
-  {
     id: "vip_30min",
     title: "Entrega Express VIP ⚡",
     description: "Entrega prioritaria directa en menos de 30 a 45 minutos.",
@@ -51,39 +28,15 @@ export const DEFAULT_DELIVERY_OPTIONS: DeliveryOption[] = [
     isActive: true,
   },
   {
-    id: "scheduled_morning",
-    title: "Entrega Programada (Mañana) ☀️",
-    description: "Entrega agendada en turno mañana (8:00 AM - 12:00 PM).",
-    estimatedTimeMinutes: 720,
-    estimatedTimeLabel: "Turno Mañana (8am - 12pm)",
-    extraPrice: 0.0,
-    pricePerMile: 1.0,
-    badge: "Económico 🌿",
-    iconName: "Sun",
-    isActive: true,
-  },
-  {
-    id: "scheduled_afternoon",
-    title: "Entrega Programada (Tarde) 🌆",
-    description: "Entrega agendada en turno tarde (1:00 PM - 6:00 PM).",
-    estimatedTimeMinutes: 1080,
-    estimatedTimeLabel: "Turno Tarde (1pm - 6pm)",
-    extraPrice: 0.0,
-    pricePerMile: 1.0,
-    badge: "Estándar Gratis",
-    iconName: "Clock",
-    isActive: true,
-  },
-  {
-    id: "night_surprise",
-    title: "Entrega Nocturna / Sorpresa 🌙",
-    description: "Despacho especial nocturno para sorpresas (8:00 PM - 10:00 PM).",
-    estimatedTimeMinutes: 1200,
-    estimatedTimeLabel: "Nocturno (8pm - 10pm)",
-    extraPrice: 12.0,
-    pricePerMile: 2.5,
-    badge: "Especial 🎁",
-    iconName: "Moon",
+    id: "standard_3h",
+    title: "Entrega Normal / Estándar 🚚",
+    description: "Envío regular garantizado en un rango de 3 horas.",
+    estimatedTimeMinutes: 180,
+    estimatedTimeLabel: "3 Horas",
+    extraPrice: 5.0,
+    pricePerMile: 1.25,
+    badge: "Popular",
+    iconName: "Truck",
     isActive: true,
   },
   {
@@ -94,7 +47,7 @@ export const DEFAULT_DELIVERY_OPTIONS: DeliveryOption[] = [
     estimatedTimeLabel: "Retiro Inmediato",
     extraPrice: 0.0,
     pricePerMile: 0.0,
-    badge: "Sin Costo de Envío",
+    badge: "Gratis",
     iconName: "Store",
     isActive: true,
   },
@@ -115,6 +68,24 @@ export function getCartItemUnitPrice(item: PriceableCartItem): number {
     ? item.addons.reduce((acc, ad) => acc + (Number(ad?.price) || 0), 0)
     : 0;
   return Math.round((base + addonsSum) * 100) / 100;
+}
+
+/**
+ * Calcula el costo de envío combinando tarifa base + (millas * $/milla).
+ */
+export function calculateDeliveryFee(
+  option: Pick<DeliveryOption, "extraPrice" | "pricePerMile" | "id" | "title">,
+  distanceMiles: number = 0
+): number {
+  const isPickup =
+    option.id === "pickup" ||
+    option.title.toLowerCase().includes("retiro en tienda");
+  if (isPickup) return 0;
+
+  const base = Math.max(0, Number(option.extraPrice) || 0);
+  const perMile = Math.max(0, Number(option.pricePerMile) || 0);
+  const miles = Math.max(0, Number(distanceMiles) || 0);
+  return Math.round((base + miles * perMile) * 100) / 100;
 }
 
 /**

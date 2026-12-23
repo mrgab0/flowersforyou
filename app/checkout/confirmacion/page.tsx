@@ -4,6 +4,8 @@ import Link from "next/link";
 import { CheckCircle2, MessageCircle, Home } from "lucide-react";
 import { OrderSummary } from "@/components/shop/OrderSummary";
 
+export const dynamic = "force-dynamic";
+
 export default async function ConfirmacionPage({
   searchParams,
 }: {
@@ -31,11 +33,19 @@ export default async function ConfirmacionPage({
             <p className="text-2xl font-mono font-bold text-[#D81B60]">{orderId}</p>
         </div>
 
-        {order && <OrderSummary items={order.items} />}
+        {order && (
+          <OrderSummary
+            items={order.items}
+            taxAmount={order.taxAmount}
+            deliveryFee={order.deliveryFee}
+            deliveryMethod={order.deliveryMethod}
+            total={order.total}
+          />
+        )}
 
         <div className="flex flex-col gap-4">
           <a 
-            href={`https://wa.me/5491122334455?text=Hola!%20He%20finalizado%20mi%20pedido%20${orderId}.%20Quisiera%20confirmar%20los%20detalles.`}
+            href={`https://wa.me/16576988586?text=Hola!%20He%20finalizado%20mi%20pedido%20${orderId}.%20Quisiera%20confirmar%20los%20detalles.`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center justify-center gap-2 bg-green-500 text-white px-6 py-3 rounded-xl font-bold hover:bg-green-600 transition-all"

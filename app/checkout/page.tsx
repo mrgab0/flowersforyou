@@ -29,6 +29,11 @@ const PaymentLogos = {
       <path d="M10 5h18v3l-10 8h10v5H10v-3l10-8H10z" fill="#fff" />
     </svg>
   ),
+  efectivo: (
+    <svg viewBox="0 0 38 24" width="38" height="24" className="w-8 h-auto">
+      <rect width="38" height="24" fill="#22C55E" />
+    </svg>
+  ),
 };
 
 const STORE_ADDRESS = "Retiro en tienda: 6705 Fairway Dr, Houston, TX 77087";
@@ -161,7 +166,10 @@ export default function CheckoutPage() {
     computedDeliveryFee
   );
 
-  const paymentMethods = [{ id: "zelle", label: "Zelle" }];
+  const paymentMethods = [
+    { id: "zelle", label: "Zelle" },
+    { id: "efectivo", label: "Efectivo" },
+  ];
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -475,9 +483,14 @@ export default function CheckoutPage() {
 
               <input
                 name="paymentRef"
-                placeholder="Número de Referencia de Pago Zelle *"
+                placeholder={
+                  selectedPayment === "efectivo"
+                    ? "No requerido en efectivo"
+                    : "Número de Referencia de Pago Zelle *"
+                }
                 className="w-full p-3 border rounded-xl mt-2"
-                required
+                disabled={selectedPayment === "efectivo"}
+                required={selectedPayment !== "efectivo"}
               />
             </div>
 

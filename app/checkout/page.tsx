@@ -29,28 +29,6 @@ const PaymentLogos = {
       <path d="M10 5h18v3l-10 8h10v5H10v-3l10-8H10z" fill="#fff" />
     </svg>
   ),
-  paypal: (
-    <svg viewBox="0 0 38 24" width="38" height="24" className="w-8 h-auto">
-      <path d="M0 0h38v24H0z" fill="#003087" />
-      <path d="M10 5h18v14H10z" fill="#009cde" />
-    </svg>
-  ),
-  gpay: (
-    <svg viewBox="0 0 38 24" width="38" height="24" className="w-8 h-auto">
-      <rect width="38" height="24" fill="#4285F4" />
-      <path d="M10 12h18v2H10z" fill="#fff" />
-    </svg>
-  ),
-  venmo: (
-    <svg viewBox="0 0 38 24" width="38" height="24" className="w-8 h-auto">
-      <rect width="38" height="24" fill="#3D95CE" />
-    </svg>
-  ),
-  efectivo: (
-    <svg viewBox="0 0 38 24" width="38" height="24" className="w-8 h-auto">
-      <rect width="38" height="24" fill="#22C55E" />
-    </svg>
-  ),
 };
 
 const STORE_ADDRESS = "Retiro en tienda: 6705 Fairway Dr, Houston, TX 77087";
@@ -76,7 +54,7 @@ export default function CheckoutPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [selectedPayment, setSelectedPayment] = useState("");
+  const [selectedPayment, setSelectedPayment] = useState("zelle");
   const [deliveryOptions, setDeliveryOptions] = useState<DeliveryOption[]>(DEFAULT_DELIVERY_OPTIONS);
   const [selectedDeliveryId, setSelectedDeliveryId] = useState<string>(
     DEFAULT_DELIVERY_OPTIONS[0].id
@@ -183,13 +161,7 @@ export default function CheckoutPage() {
     computedDeliveryFee
   );
 
-  const paymentMethods = [
-    { id: "zelle", label: "Zelle" },
-    { id: "paypal", label: "PayPal" },
-    { id: "gpay", label: "Google Pay" },
-    { id: "venmo", label: "Venmo" },
-    { id: "efectivo", label: "Efectivo" },
-  ];
+  const paymentMethods = [{ id: "zelle", label: "Zelle" }];
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -473,7 +445,7 @@ export default function CheckoutPage() {
               <h3 className="font-bold text-sm uppercase tracking-wider text-gray-500">
                 3. Información de Pago
               </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {paymentMethods.map((method) => (
                   <label
                     key={method.id}
@@ -487,6 +459,7 @@ export default function CheckoutPage() {
                       type="radio"
                       name="paymentMethod"
                       value={method.id}
+                      checked={selectedPayment === method.id}
                       className="peer sr-only"
                       required
                       onChange={() => setSelectedPayment(method.id)}
@@ -502,14 +475,9 @@ export default function CheckoutPage() {
 
               <input
                 name="paymentRef"
-                placeholder={
-                  selectedPayment === "efectivo"
-                    ? "No requerido en efectivo"
-                    : "Número de Referencia de Pago *"
-                }
+                placeholder="Número de Referencia de Pago Zelle *"
                 className="w-full p-3 border rounded-xl mt-2"
-                disabled={selectedPayment === "efectivo"}
-                required={selectedPayment !== "efectivo"}
+                required
               />
             </div>
 

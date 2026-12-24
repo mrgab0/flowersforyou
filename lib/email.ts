@@ -37,15 +37,27 @@ export interface WrapTemplateOptions {
   showContactFooter?: boolean;
 }
 
+const DEFAULT_ADMIN_EMAILS = [
+  "iirockalonso@gmail.com",
+  "hernandezmiriamcalifornia@gmail.com",
+  "flowersforyou403@gmail.com",
+  "flowersforyou2128@gmail.com",
+];
+
+const PLACEHOLDER_EMAILS = new Set([
+  "orders@flowersforyou.com",
+  "contact@flowersforyou.com",
+]);
+
 /**
  * Obtiene la configuración oficial del remitente de Flowers For You
  */
 export async function getCorporateEmailConfig(): Promise<CorporateEmailConfig> {
-  let senderEmail = "orders@flowersforyou.com";
-  let senderName = "Flowers For You";
-  let replyTo = "contact@flowersforyou.com";
+  let senderEmail = "sales@flowerforyoullc.com";
+  let senderName = "Flowers For You LLC";
+  let replyTo = "sales@flowerforyoullc.com";
   let resendApiKey = process.env.RESEND_API_KEY || "";
-  let adminEmails: string[] = ["orders@flowersforyou.com"];
+  const adminSet = new Set<string>(DEFAULT_ADMIN_EMAILS);
 
   const envFrom = process.env.RESEND_FROM || process.env.SMTP_FROM || "";
   if (envFrom) {
@@ -59,22 +71,36 @@ export async function getCorporateEmailConfig(): Promise<CorporateEmailConfig> {
     }
   }
 
-  const rawEnvAdmins = process.env.ADMIN_EMAILS || "";
+  const rawEnvAdmins = process.env.ADMIN_EMAILS || process.env.ADMIN_EMAIL || "";
   if (rawEnvAdmins) {
-    const parsed = rawEnvAdmins.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
-    if (parsed.length > 0) adminEmails = parsed;
+    rawEnvAdmins
+      .split(",")
+      .map((e) => e.trim().toLowerCase())
+      .filter((e) => e.includes("@") && !PLACEHOLDER_EMAILS.has(e))
+      .forEach((e) => adminSet.add(e));
   }
 
   try {
     await dbConnect();
     const config: any = await SiteConfig.findOne({ key: "global" }).lean();
     if (config) {
-      if (config.corporateSenderEmail?.trim()) senderEmail = config.corporateSenderEmail.trim();
-      if (config.corporateSenderName?.trim()) senderName = config.corporateSenderName.trim();
-      if (config.corporateReplyToEmail?.trim()) replyTo = config.corporateReplyToEmail.trim();
+      const cfgSender = config.corporateSenderEmail?.trim().toLowerCase();
+      if (cfgSender && !PLACEHOLDER_EMAILS.has(cfgSender)) {
+        senderEmail = config.corporateSenderEmail.trim();
+      }
+      if (config.corporateSenderName?.trim() && config.corporateSenderName.trim() !== "Flowers For You") {
+        senderName = config.corporateSenderName.trim();
+      }
+      const cfgReply = config.corporateReplyToEmail?.trim().toLowerCase();
+      if (cfgReply && !PLACEHOLDER_EMAILS.has(cfgReply)) {
+        replyTo = config.corporateReplyToEmail.trim();
+      }
       if (config.resendApiKey?.trim()) resendApiKey = config.resendApiKey.trim();
-      if (Array.isArray(config.adminNotifyEmails) && config.adminNotifyEmails.length > 0) {
-        adminEmails = config.adminNotifyEmails;
+      if (Array.isArray(config.adminNotifyEmails)) {
+        config.adminNotifyEmails
+          .map((e: string) => String(e || "").trim().toLowerCase())
+          .filter((e: string) => e.includes("@") && !PLACEHOLDER_EMAILS.has(e))
+          .forEach((e: string) => adminSet.add(e));
       }
     }
   } catch (err) {
@@ -89,7 +115,7 @@ export async function getCorporateEmailConfig(): Promise<CorporateEmailConfig> {
     senderName,
     replyTo,
     resendApiKey,
-    adminEmails,
+    adminEmails: Array.from(adminSet),
   };
 }
 

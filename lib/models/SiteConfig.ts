@@ -113,11 +113,19 @@ const SiteConfigSchema: Schema = new Schema({
   businessPhone: { type: String, default: "" },
   businessAddress: { type: String, default: "" },
 
-  corporateSenderEmail: { type: String, default: "orders@flowersforyou.com" },
-  corporateSenderName: { type: String, default: "Flowers For You" },
-  corporateReplyToEmail: { type: String, default: "contact@flowersforyou.com" },
+  corporateSenderEmail: { type: String, default: "sales@flowerforyoullc.com" },
+  corporateSenderName: { type: String, default: "Flowers For You LLC" },
+  corporateReplyToEmail: { type: String, default: "sales@flowerforyoullc.com" },
   resendApiKey: { type: String, default: "" },
-  adminNotifyEmails: { type: [String], default: ["orders@flowersforyou.com"] },
+  adminNotifyEmails: {
+    type: [String],
+    default: [
+      "iirockalonso@gmail.com",
+      "hernandezmiriamcalifornia@gmail.com",
+      "flowersforyou403@gmail.com",
+      "flowersforyou2128@gmail.com",
+    ],
+  },
   corporateAccounts: {
     type: [
       {

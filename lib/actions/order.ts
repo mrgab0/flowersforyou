@@ -73,16 +73,17 @@ async function resolveDeliveryFee(orderData: any): Promise<{
 async function sendOrderConfirmationEmails(savedOrder: any, itemsSubtotal: number) {
   try {
     const emailCfg = await getCorporateEmailConfig();
-    const customerEmail = String(savedOrder.customerEmail || "").trim();
-    const rawRecipients = [
-      ...(customerEmail.includes("@") ? [customerEmail] : []),
-      ...(Array.isArray(emailCfg.adminEmails) ? emailCfg.adminEmails : []),
-    ];
-    const recipients = Array.from(
-      new Set(rawRecipients.map((e) => e.trim()).filter((e) => e.includes("@")))
+    const customerEmail = String(savedOrder.customerEmail || "").trim().toLowerCase();
+    const adminRecipients = Array.from(
+      new Set(
+        (Array.isArray(emailCfg.adminEmails) ? emailCfg.adminEmails : [])
+          .map((e) => e.trim().toLowerCase())
+          .filter((e) => e.includes("@"))
+      )
     );
 
-    if (recipients.length === 0) return;
+    const hasCustomerEmail = customerEmail.includes("@");
+    if (!hasCustomerEmail && adminRecipients.length === 0) return;
 
     const orderTotal = Number(savedOrder.total || 0);
     const deliveryFee = Number(savedOrder.deliveryFee || 0);
@@ -164,28 +165,61 @@ async function sendOrderConfirmationEmails(savedOrder: any, itemsSubtotal: numbe
     `;
 
     const subject = `🌸 Confirmación de Pedido: ${savedOrder.orderId}`;
-    const emailRes = await sendEmail({
-      to: recipients,
-      subject,
-      html: emailContent,
-      replyTo: emailCfg.replyTo,
-    });
 
-    await EmailMessage.create({
-      direction: "outbound",
-      type: "order_receipt",
-      from: emailRes.sender || emailCfg.senderFormatted,
-      to: recipients,
-      replyTo: emailCfg.replyTo,
-      subject,
-      bodyHtml: emailContent,
-      status: emailRes.success ? "sent" : "failed",
-      isRead: true,
-      customerName: savedOrder.customerName || "",
-      customerPhone: savedOrder.customerPhone || "",
-      customerEmail,
-      orderId: savedOrder.orderId,
-    });
+    // 1. Enviar confirmación dedicada al cliente
+    if (hasCustomerEmail) {
+      const custRes = await sendEmail({
+        to: [customerEmail],
+        subject,
+        html: emailContent,
+        replyTo: emailCfg.replyTo,
+      });
+
+      await EmailMessage.create({
+        direction: "outbound",
+        type: "order_receipt",
+        from: custRes.sender || emailCfg.senderFormatted,
+        to: [customerEmail],
+        replyTo: emailCfg.replyTo,
+        subject,
+        bodyText: custRes.error || "",
+        bodyHtml: emailContent,
+        status: custRes.success ? "sent" : "failed",
+        isRead: true,
+        customerName: savedOrder.customerName || "",
+        customerPhone: savedOrder.customerPhone || "",
+        customerEmail,
+        orderId: savedOrder.orderId,
+      });
+    }
+
+    // 2. Enviar notificación de nueva venta a todos los admins (incluyendo Flowersforyou2128@gmail.com e iirockalonso@gmail.com)
+    if (adminRecipients.length > 0) {
+      const adminSubject = `💐 Nueva Venta #${savedOrder.orderId} - ${savedOrder.customerName}`;
+      const adminRes = await sendEmail({
+        to: adminRecipients,
+        subject: adminSubject,
+        html: emailContent,
+        replyTo: hasCustomerEmail ? customerEmail : emailCfg.replyTo,
+      });
+
+      await EmailMessage.create({
+        direction: "outbound",
+        type: "order_admin_notify",
+        from: adminRes.sender || emailCfg.senderFormatted,
+        to: adminRecipients,
+        replyTo: hasCustomerEmail ? customerEmail : emailCfg.replyTo,
+        subject: adminSubject,
+        bodyText: adminRes.error || "",
+        bodyHtml: emailContent,
+        status: adminRes.success ? "sent" : "failed",
+        isRead: true,
+        customerName: savedOrder.customerName || "",
+        customerPhone: savedOrder.customerPhone || "",
+        customerEmail,
+        orderId: savedOrder.orderId,
+      });
+    }
   } catch (err) {
     console.error("[Order Email Error]", err);
   }

@@ -79,7 +79,7 @@ export default function CheckoutPage() {
   const [selectedPayment, setSelectedPayment] = useState("");
   const [deliveryOptions, setDeliveryOptions] = useState<DeliveryOption[]>(DEFAULT_DELIVERY_OPTIONS);
   const [selectedDeliveryId, setSelectedDeliveryId] = useState<string>(
-    DEFAULT_DELIVERY_OPTIONS[1]?.id || DEFAULT_DELIVERY_OPTIONS[0].id
+    DEFAULT_DELIVERY_OPTIONS[0].id
   );
 
   const [name, setName] = useState("");
@@ -160,8 +160,10 @@ export default function CheckoutPage() {
     }
   };
 
+  const hasPerMileOption = deliveryOptions.some((opt) => Number(opt.pricePerMile) > 0);
+
   useEffect(() => {
-    if (isPickup) return;
+    if (isPickup || !hasPerMileOption) return;
     const trimmed = address.trim();
     if (trimmed.length < 6 || trimmed === lastGeocodedRef.current) return;
 
@@ -169,7 +171,7 @@ export default function CheckoutPage() {
       void geocodeMiles(trimmed);
     }, 800);
     return () => clearTimeout(timer);
-  }, [address, isPickup]);
+  }, [address, isPickup, hasPerMileOption]);
 
   const computedDeliveryFee = calculateDeliveryFee(
     selectedDelivery,
@@ -388,7 +390,7 @@ export default function CheckoutPage() {
                             )}
                           </div>
                           <p className="text-xs text-gray-500 mt-0.5">{opt.description}</p>
-                          {!optIsPickup && (
+                          {!optIsPickup && Number(opt.pricePerMile) > 0 && (
                             <p className="text-[11px] text-purple-700 font-semibold mt-1">
                               Base ${Number(opt.extraPrice || 0).toFixed(2)} + $
                               {Number(opt.pricePerMile || 0).toFixed(2)}/milla
@@ -423,31 +425,33 @@ export default function CheckoutPage() {
                   className="w-full p-3 border rounded-xl h-24 focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
                   required
                 />
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin size={13} className="text-[#D81B60]" />
-                    {calculatingMiles ? (
-                      <span className="inline-flex items-center gap-1">
-                        <Loader2 size={12} className="animate-spin" /> Calculando millas...
-                      </span>
-                    ) : distanceMiles > 0 ? (
-                      <span>
-                        Distancia estimada: <strong className="text-[#1A1C1C]">{distanceMiles} millas</strong>
-                      </span>
-                    ) : (
-                      <span>Ingresa tu dirección para calcular millas desde boutique</span>
+                {hasPerMileOption && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin size={13} className="text-[#D81B60]" />
+                      {calculatingMiles ? (
+                        <span className="inline-flex items-center gap-1">
+                          <Loader2 size={12} className="animate-spin" /> Calculando millas...
+                        </span>
+                      ) : distanceMiles > 0 ? (
+                        <span>
+                          Distancia estimada: <strong className="text-[#1A1C1C]">{distanceMiles} millas</strong>
+                        </span>
+                      ) : (
+                        <span>Ingresa tu dirección para calcular millas desde boutique</span>
+                      )}
+                    </span>
+                    {address.trim().length >= 5 && (
+                      <button
+                        type="button"
+                        onClick={() => void geocodeMiles(address)}
+                        className="text-[#D81B60] font-bold hover:underline"
+                      >
+                        Recalcular millas
+                      </button>
                     )}
-                  </span>
-                  {address.trim().length >= 5 && (
-                    <button
-                      type="button"
-                      onClick={() => void geocodeMiles(address)}
-                      className="text-[#D81B60] font-bold hover:underline"
-                    >
-                      Recalcular millas
-                    </button>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             )}
 

@@ -60,7 +60,7 @@ export default function DeliveryAdminPage() {
   async function handleResetThree() {
     if (
       !window.confirm(
-        "¿Restablecer a las 3 opciones estándar (VIP, Normal y Retiro en Tienda Gratis)?"
+        "¿Restablecer a las opciones de precio fijo ($25, $35, $40 VIP y Retiro en Tienda Gratis)?"
       )
     ) {
       return;
@@ -90,7 +90,7 @@ export default function DeliveryAdminPage() {
             onClick={handleResetThree}
             className="bg-pink-50 text-[#D81B60] border border-pink-200 px-4 py-2.5 rounded-full font-bold text-xs hover:bg-pink-100 transition-colors flex items-center gap-1.5"
           >
-            <RotateCcw size={14} /> Dejar solo 3 (VIP, Normal, Tienda)
+            <RotateCcw size={14} /> Restablecer ($25 / $35 / $40 / Gratis)
           </button>
           <button
             type="button"

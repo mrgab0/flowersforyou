@@ -7,8 +7,11 @@ import { DEFAULT_DELIVERY_OPTIONS } from "@/lib/deliveryOptions";
 import { revalidatePath } from "next/cache";
 
 async function ensureSeeded() {
-  const count = await DeliveryOptionModel.countDocuments({});
-  if (count === 0) {
+  const existing = await DeliveryOptionModel.find({}).lean();
+  const hasLegacyPerMile = existing.some((d: any) => Number(d.pricePerMile) > 0);
+
+  if (existing.length === 0 || hasLegacyPerMile) {
+    await DeliveryOptionModel.deleteMany({});
     const seeded = DEFAULT_DELIVERY_OPTIONS.map((opt, idx) => ({
       slugId: opt.id,
       title: opt.title,

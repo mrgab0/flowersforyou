@@ -7,19 +7,41 @@ import { HeroWithPromo } from "@/components/shop/HeroWithPromo";
 import { CreditCard } from "lucide-react";
 import dbConnect from "@/lib/db";
 import { Product } from "@/lib/models/Product";
+import { SiteConfig } from "@/lib/models/SiteConfig";
+import {
+  BUSINESS_INFO,
+  HOME_FAQS,
+  getFaqSchema,
+  getLocalBusinessSchema,
+  safeJsonLd,
+} from "@/lib/seo-utils";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   await dbConnect();
   // Obtenemos solo los productos activos y no eliminados
-  const products = await Product.find({
-    isDeleted: { $ne: true },
-    isActive: { $ne: false },
-  }).lean();
+  const [products, siteConfig] = await Promise.all([
+    Product.find({
+      isDeleted: { $ne: true },
+      isActive: { $ne: false },
+    }).lean(),
+    SiteConfig.findOne({ key: "global" }).lean().catch(() => null),
+  ]);
+
+  const floristSchema = getLocalBusinessSchema(siteConfig as any);
+  const faqSchema = getFaqSchema(HOME_FAQS);
 
   return (
     <main className="min-h-screen bg-[#F9F9F9]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(floristSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(faqSchema) }}
+      />
       {/* Hero Section */}
       <section className="relative h-[60vh] flex flex-col items-center justify-center bg-white overflow-hidden">
         <div className="absolute inset-0 opacity-10">
@@ -34,12 +56,15 @@ export default async function Home() {
           <h1 className="text-5xl md:text-7xl font-serif font-black text-[#1A1C1C] mb-6 tracking-tighter">
             Flowers <span className="text-[#FF97A4]">For You</span> LLC
           </h1>
-          <p className="text-xl text-gray-400 max-w-2xl mx-auto mb-10 font-medium leading-relaxed">
-            Transformamos el arte de regalar en una experiencia de boutique moderna. Diseños vibrantes que respiran sofisticación.
+          <p className="text-xl text-gray-500 max-w-2xl mx-auto mb-10 font-medium leading-relaxed">
+            Florería boutique en Houston, TX. Ramos de rosas y arreglos florales de lujo con delivery el mismo día a domicilio y retiro gratis.
           </p>
-          <button className="bg-[#FF97A4] text-white px-10 py-4 rounded-full font-bold text-lg hover:bg-[#B0004A] transition-all shadow-xl shadow-[#FF97A4]/20">
+          <a
+            href="#catalogo"
+            className="inline-block bg-[#FF97A4] text-white px-10 py-4 rounded-full font-bold text-lg hover:bg-[#B0004A] transition-all shadow-xl shadow-[#FF97A4]/20"
+          >
             Explorar Colección
-          </button>
+          </a>
           <div>
             <HeroWithPromo locale="es" />
           </div>
@@ -58,7 +83,7 @@ export default async function Home() {
             <span className="text-[#FF97A4] text-xs font-black uppercase tracking-[0.2em]">Selección Premium</span>
             <h2 className="text-4xl font-serif font-bold text-[#1A1C1C] mt-2">Nuestras Flores</h2>
           </div>
-          <a href="#" className="text-[#FF97A4] font-bold border-b-2 border-[#FF97A4] pb-1 hover:text-[#B0004A] hover:border-[#B0004A] transition-all">
+          <a href="#catalogo" className="text-[#FF97A4] font-bold border-b-2 border-[#FF97A4] pb-1 hover:text-[#B0004A] hover:border-[#B0004A] transition-all">
             Ver catálogo completo
           </a>
         </div>
@@ -79,6 +104,33 @@ export default async function Home() {
           ) : (
             <p className="text-gray-500">No hay productos disponibles por el momento.</p>
           )}
+        </div>
+      </section>
+
+      {/* FAQ Section (SEO & GEO) */}
+      <section id="preguntas-frecuentes" className="container mx-auto px-6 pb-20">
+        <div className="max-w-4xl mx-auto bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-gray-100">
+          <span className="text-[#FF97A4] text-xs font-black uppercase tracking-[0.2em]">
+            Entregas en Houston, TX
+          </span>
+          <h2 className="text-3xl md:text-4xl font-serif font-bold text-[#1A1C1C] mt-2 mb-8">
+            Preguntas frecuentes
+          </h2>
+          <div className="space-y-6">
+            {HOME_FAQS.map((faq) => (
+              <div key={faq.question} className="border-b border-gray-100 pb-6 last:border-0 last:pb-0">
+                <h3 className="text-lg font-bold text-[#1A1C1C] mb-2">
+                  {faq.question}
+                </h3>
+                <p className="text-gray-600 leading-relaxed">
+                  {faq.answer}
+                </p>
+              </div>
+            ))}
+          </div>
+          <p className="text-sm text-gray-500 mt-8">
+            Dirección: {BUSINESS_INFO.fullAddress} · WhatsApp: +1 (657) 698-8586
+          </p>
         </div>
       </section>
 

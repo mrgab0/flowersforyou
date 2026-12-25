@@ -1,0 +1,58 @@
+import type { MetadataRoute } from "next";
+import dbConnect from "@/lib/db";
+import { Product } from "@/lib/models/Product";
+import { SITE_URL } from "@/lib/seo-utils";
+
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date();
+
+  const staticEntries: MetadataRoute.Sitemap = [
+    {
+      url: `${SITE_URL}/`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 1.0,
+    },
+    {
+      url: `${SITE_URL}/es`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/en`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+  ];
+
+  try {
+    await dbConnect();
+    const products = await Product.find({
+      isDeleted: { $ne: true },
+      isActive: { $ne: false },
+    })
+      .select("slug createdAt")
+      .lean();
+
+    const productEntries: MetadataRoute.Sitemap = (
+      products as Array<{ slug?: string; createdAt?: Date }>
+    )
+      .filter((product): product is { slug: string; createdAt?: Date } =>
+        Boolean(product.slug)
+      )
+      .map((product) => ({
+        url: `${SITE_URL}/productos/${product.slug}`,
+        lastModified: product.createdAt ? new Date(product.createdAt) : now,
+        changeFrequency: "weekly",
+        priority: 0.8,
+      }));
+
+    return [...staticEntries, ...productEntries];
+  } catch {
+    return staticEntries;
+  }
+}

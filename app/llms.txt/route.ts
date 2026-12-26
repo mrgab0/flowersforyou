@@ -54,7 +54,7 @@ export async function GET() {
 
     if (products.length > 0) {
       lines.push("", "## Catálogo de arreglos florales");
-      for (const product of products as Array<{
+      for (const product of products as unknown as Array<{
         name: string;
         slug: string;
         price: number;

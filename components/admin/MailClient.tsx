@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import {
   Inbox,
   Send,
@@ -83,7 +83,7 @@ export function MailClient({
     initialMessages[0] || null
   );
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, setIsPending] = useState(false);
 
   // Compose modal state
   const [composeOpen, setComposeOpen] = useState(false);
@@ -113,12 +113,13 @@ export function MailClient({
     setTimeout(() => setToast(null), 4000);
   }
 
-  function refresh(
+  async function refresh(
     nextFolder: MailFolder = folder,
     nextAccount: string = selectedAccount,
     nextSearch: string = search
   ) {
-    startTransition(async () => {
+    setIsPending(true);
+    try {
       const data = await listEmailMessages({
         folder: nextFolder,
         accountEmail: nextAccount,
@@ -132,7 +133,9 @@ export function MailClient({
       } else {
         setSelectedMessage(data.messages[0] || null);
       }
-    });
+    } finally {
+      setIsPending(false);
+    }
   }
 
   function openNewCompose(prefill?: {
@@ -172,10 +175,15 @@ export function MailClient({
       return;
     }
     if (!msg.isRead) {
-      startTransition(async () => {
-        await toggleEmailRead(msg._id, true);
-        refresh(folder, selectedAccount, search);
-      });
+      void (async () => {
+        setIsPending(true);
+        try {
+          await toggleEmailRead(msg._id, true);
+          await refresh(folder, selectedAccount, search);
+        } finally {
+          setIsPending(false);
+        }
+      })();
     }
   }
 
@@ -203,8 +211,9 @@ export function MailClient({
     });
   }
 
-  function handleSend() {
-    startTransition(async () => {
+  async function handleSend() {
+    setIsPending(true);
+    try {
       const res = await sendComposeEmail({
         fromAccountEmail: fromEmail,
         to: toEmail,
@@ -218,15 +227,18 @@ export function MailClient({
         showToast("ok", `Correo enviado desde ${fromEmail}`);
         setComposeOpen(false);
         setFolder("sent");
-        refresh("sent", selectedAccount, search);
+        await refresh("sent", selectedAccount, search);
       } else {
         showToast("err", res.error || "No se pudo enviar el correo.");
       }
-    });
+    } finally {
+      setIsPending(false);
+    }
   }
 
-  function handleSaveDraft() {
-    startTransition(async () => {
+  async function handleSaveDraft() {
+    setIsPending(true);
+    try {
       const res = await saveEmailDraft({
         fromAccountEmail: fromEmail,
         to: toEmail,
@@ -237,16 +249,19 @@ export function MailClient({
       if (res.success) {
         setDraftId(res.draftId);
         showToast("ok", "Borrador guardado.");
-        refresh(folder, selectedAccount, search);
+        await refresh(folder, selectedAccount, search);
       } else {
         showToast("err", res.error || "Error al guardar borrador.");
       }
-    });
+    } finally {
+      setIsPending(false);
+    }
   }
 
-  function handleAddAccount(e: React.FormEvent) {
+  async function handleAddAccount(e: React.FormEvent) {
     e.preventDefault();
-    startTransition(async () => {
+    setIsPending(true);
+    try {
       const res = await saveMailAccount({
         email: accEmail,
         name: accName,
@@ -264,23 +279,28 @@ export function MailClient({
       } else {
         showToast("err", res.error || "Error al guardar cuenta.");
       }
-    });
+    } finally {
+      setIsPending(false);
+    }
   }
 
-  function handleDeleteAccount(id: string) {
-    startTransition(async () => {
+  async function handleDeleteAccount(id: string) {
+    setIsPending(true);
+    try {
       const res = await deleteMailAccount(id);
       if (res.success && res.accounts) {
         setAccounts(res.accounts);
         if (selectedAccount !== "all" && !res.accounts.some((a) => a.email === selectedAccount)) {
           setSelectedAccount("all");
-          refresh(folder, "all", search);
+          await refresh(folder, "all", search);
         }
         showToast("ok", "Cuenta eliminada.");
       } else {
         showToast("err", res.error || "No se pudo eliminar.");
       }
-    });
+    } finally {
+      setIsPending(false);
+    }
   }
 
   return (
@@ -542,12 +562,15 @@ export function MailClient({
                     <span>Reenviar</span>
                   </button>
                   <button
-                    onClick={() =>
-                      startTransition(async () => {
+                    onClick={async () => {
+                      setIsPending(true);
+                      try {
                         await toggleEmailRead(selectedMessage._id, !selectedMessage.isRead);
-                        refresh(folder, selectedAccount, search);
-                      })
-                    }
+                        await refresh(folder, selectedAccount, search);
+                      } finally {
+                        setIsPending(false);
+                      }
+                    }}
                     className="p-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700"
                     title={selectedMessage.isRead ? "Marcar como no leído" : "Marcar como leído"}
                   >
@@ -556,26 +579,32 @@ export function MailClient({
                   {selectedMessage.isDeleted ? (
                     <>
                       <button
-                        onClick={() =>
-                          startTransition(async () => {
+                        onClick={async () => {
+                          setIsPending(true);
+                          try {
                             await restoreEmailFromTrash(selectedMessage._id);
                             showToast("ok", "Correo restaurado.");
-                            refresh(folder, selectedAccount, search);
-                          })
-                        }
+                            await refresh(folder, selectedAccount, search);
+                          } finally {
+                            setIsPending(false);
+                          }
+                        }}
                         className="p-2 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-700"
                         title="Restaurar"
                       >
                         <RotateCcw size={14} />
                       </button>
                       <button
-                        onClick={() =>
-                          startTransition(async () => {
+                        onClick={async () => {
+                          setIsPending(true);
+                          try {
                             await deleteEmailPermanently(selectedMessage._id);
                             showToast("ok", "Eliminado definitivamente.");
-                            refresh(folder, selectedAccount, search);
-                          })
-                        }
+                            await refresh(folder, selectedAccount, search);
+                          } finally {
+                            setIsPending(false);
+                          }
+                        }}
                         className="p-2 rounded-lg bg-red-100 hover:bg-red-200 text-red-700"
                         title="Eliminar definitivamente"
                       >
@@ -584,13 +613,16 @@ export function MailClient({
                     </>
                   ) : (
                     <button
-                      onClick={() =>
-                        startTransition(async () => {
+                      onClick={async () => {
+                        setIsPending(true);
+                        try {
                           await moveEmailToTrash(selectedMessage._id);
                           showToast("ok", "Movido a la papelera.");
-                          refresh(folder, selectedAccount, search);
-                        })
-                      }
+                          await refresh(folder, selectedAccount, search);
+                        } finally {
+                          setIsPending(false);
+                        }
+                      }}
                       className="p-2 rounded-lg bg-stone-100 hover:bg-red-100 text-stone-700 hover:text-red-700"
                       title="Mover a papelera"
                     >

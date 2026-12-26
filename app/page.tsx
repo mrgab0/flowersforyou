@@ -201,6 +201,13 @@ export default async function Home() {
               >
                 alonsorios.dev
               </a>
+              {" · "}
+              <Link
+                href="/politica-devoluciones"
+                className="normal-case text-gray-300 underline underline-offset-4 hover:text-[#FF97A4] transition-colors"
+              >
+                Política de Devoluciones
+              </Link>
             </p>
             <div className="flex justify-center md:justify-end gap-4 items-center">
               <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Aceptamos:</span>

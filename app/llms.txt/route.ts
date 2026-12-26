@@ -40,6 +40,7 @@ export async function GET() {
   lines.push(`- [Funeral & Sympathy Flowers Houston (EN)](${SITE_URL}/en/funeral-sympathy-flowers-houston)`);
   lines.push(`- [Sitemap XML](${SITE_URL}/sitemap.xml)`);
   lines.push(`- [Google Merchant Center Feed](${SITE_URL}/merchant-feed.xml)`);
+  lines.push(`- [Política de Devoluciones](${SITE_URL}/politica-devoluciones)`);
 
   try {
     await dbConnect();

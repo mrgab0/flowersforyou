@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import dbConnect from "@/lib/db";
 import { EmailMessage } from "@/lib/models/EmailMessage";
 import { SiteConfig, type ICorporateAccount } from "@/lib/models/SiteConfig";
-import { sendCorporateMail, wrapInFlowersEmailTemplate } from "@/lib/email";
+import { sendEmail, wrapInFlowersEmailTemplate } from "@/lib/email";
 
 export type MailFolder =
   | "inbox"
@@ -445,7 +445,7 @@ export async function sendComposeEmail(input: {
       bodyHtml: bodyHtmlContent,
     });
 
-    const result = await sendCorporateMail({
+    const result = await sendEmail({
       from: fromFormatted,
       replyTo: sender.email,
       to: toList,

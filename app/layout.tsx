@@ -67,7 +67,9 @@ export const metadata: Metadata = {
     },
   },
   verification: {
-    google: process.env.NEXT_PUBLIC_GSC_VERIFICATION || undefined,
+    google:
+      process.env.NEXT_PUBLIC_GSC_VERIFICATION ||
+      "BhIawveJqtfs6Rf6eG3sMWJoWnh5k-E3gTywqcNrn0Q",
     yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION || undefined,
     other: {
       ...(process.env.NEXT_PUBLIC_BING_VERIFICATION

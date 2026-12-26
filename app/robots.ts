@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo-utils";
 
+const ALLOW_PATHS = ["/", "/api/product-image/"];
+
 const DISALLOW_PATHS = [
   "/admin",
   "/admin/",
@@ -58,12 +60,12 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        allow: ALLOW_PATHS,
         disallow: DISALLOW_PATHS,
       },
       ...ALL_ALLOWED_BOTS.map((userAgent) => ({
         userAgent,
-        allow: "/",
+        allow: ALLOW_PATHS,
         disallow: DISALLOW_PATHS,
       })),
     ],

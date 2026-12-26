@@ -52,14 +52,22 @@ export async function GET() {
           .trim()
           .slice(0, 5000);
         const link = `${SITE_URL}/productos/${product.slug}`;
-        const imageLink = toAbsoluteUrl(product.images?.[0] || BUSINESS_INFO.logoPath);
+        const rawFirst = product.images?.[0];
+        const imageLink = !rawFirst
+          ? toAbsoluteUrl(BUSINESS_INFO.logoPath)
+          : rawFirst.startsWith("data:")
+            ? `${SITE_URL}/api/product-image/${product._id.toString()}`
+            : toAbsoluteUrl(rawFirst);
         const additionalImages = (product.images || [])
           .slice(1, 11)
-          .filter(Boolean)
-          .map(
-            (img) =>
-              `      <g:additional_image_link>${escapeXml(toAbsoluteUrl(img))}</g:additional_image_link>`
-          )
+          .map((img, idx) => ({ img, idx: idx + 1 }))
+          .filter(({ img }) => Boolean(img))
+          .map(({ img, idx }) => {
+            const imgUrl = img.startsWith("data:")
+              ? `${SITE_URL}/api/product-image/${product._id.toString()}?i=${idx}`
+              : toAbsoluteUrl(img);
+            return `      <g:additional_image_link>${escapeXml(imgUrl)}</g:additional_image_link>`;
+          })
           .join("\n");
         const availability = (product.stock ?? 1) > 0 ? "in_stock" : "out_of_stock";
         const price = `${Number(product.price || 0).toFixed(2)} USD`;

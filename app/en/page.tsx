@@ -115,20 +115,25 @@ export default async function HomeEn() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
           {products.length > 0 ? (
-            products.map((product: any) => (
-              <ProductCard
-                key={product._id.toString()}
-                id={product._id.toString()}
-                name={product.name}
-                slug={product.slug}
-                price={product.price}
-                category={product.category}
-                image={
-                  product.images?.[0] ||
-                  "https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?auto=format&fit=crop&q=80&w=800"
-                }
-              />
-            ))
+            products.map((product: any) => {
+              const firstImg = product.images?.[0];
+              const imageSrc = !firstImg
+                ? "https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?auto=format&fit=crop&q=80&w=800"
+                : String(firstImg).startsWith("data:")
+                  ? `/api/product-image/${product._id.toString()}`
+                  : firstImg;
+              return (
+                <ProductCard
+                  key={product._id.toString()}
+                  id={product._id.toString()}
+                  name={product.name}
+                  slug={product.slug}
+                  price={product.price}
+                  category={product.category}
+                  image={imageSrc}
+                />
+              );
+            })
           ) : (
             <p className="text-gray-500">No products available right now.</p>
           )}

@@ -180,17 +180,25 @@ export async function SeoLandingView({ config }: { config: SeoLandingConfig }) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
           {displayProducts.length > 0 ? (
-            displayProducts.slice(0, 12).map((product) => (
-              <ProductCard
-                key={product._id.toString()}
-                id={product._id.toString()}
-                name={product.name}
-                slug={product.slug}
-                price={product.price}
-                category={product.category || "Floral Arrangement"}
-                image={product.images?.[0] || FALLBACK_IMAGE}
-              />
-            ))
+            displayProducts.slice(0, 12).map((product) => {
+              const firstImg = product.images?.[0];
+              const imageSrc = !firstImg
+                ? FALLBACK_IMAGE
+                : firstImg.startsWith("data:")
+                  ? `/api/product-image/${product._id.toString()}`
+                  : firstImg;
+              return (
+                <ProductCard
+                  key={product._id.toString()}
+                  id={product._id.toString()}
+                  name={product.name}
+                  slug={product.slug}
+                  price={product.price}
+                  category={product.category || "Floral Arrangement"}
+                  image={imageSrc}
+                />
+              );
+            })
           ) : (
             <p className="text-gray-500">
               {config.locale === "en"

@@ -4,27 +4,54 @@ import { SITE_URL } from "@/lib/seo-utils";
 const DISALLOW_PATHS = [
   "/admin",
   "/admin/",
+  "/api/",
   "/checkout",
   "/checkout/",
-  "/api/",
+  "/d/",
   "/q/",
   "/qr/",
-  "/d/",
 ];
 
-const AI_AND_SEARCH_BOTS = [
-  "Googlebot",
-  "bingbot",
-  "GPTBot",
-  "OAI-SearchBot",
-  "ChatGPT-User",
-  "PerplexityBot",
-  "ClaudeBot",
-  "anthropic-ai",
-  "Google-Extended",
-  "Applebot-Extended",
-  "Amazonbot",
-];
+const BOT_GROUPS = {
+  openai: ["GPTBot", "OAI-SearchBot", "ChatGPT-User"],
+  anthropic: ["ClaudeBot", "Claude-SearchBot", "Claude-User", "anthropic-ai"],
+  perplexity: ["PerplexityBot", "Perplexity-User"],
+  google: ["Googlebot", "Googlebot-Image", "Google-Extended", "Google-InspectionTool"],
+  microsoft: ["Bingbot", "BingPreview", "MSNBot"],
+  apple: ["Applebot", "Applebot-Extended"],
+  metaAmazonAi: [
+    "Meta-ExternalAgent",
+    "Meta-ExternalFetcher",
+    "FacebookBot",
+    "Amazonbot",
+    "cohere-ai",
+    "CCBot",
+    "YouBot",
+    "DuckDuckBot",
+    "Bravebot",
+    "MojeekBot",
+    "KagiBot",
+  ],
+  regional: [
+    "Yandex",
+    "YandexBot",
+    "YandexImages",
+    "SeznamBot",
+    "Qwantify",
+    "NaverBot",
+    "Yeti",
+    "Baiduspider",
+  ],
+  socialPreviews: [
+    "Twitterbot",
+    "LinkedInBot",
+    "WhatsApp",
+    "Slackbot",
+    "TelegramBot",
+  ],
+};
+
+const ALL_ALLOWED_BOTS = Object.values(BOT_GROUPS).flat();
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -34,7 +61,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: DISALLOW_PATHS,
       },
-      ...AI_AND_SEARCH_BOTS.map((userAgent) => ({
+      ...ALL_ALLOWED_BOTS.map((userAgent) => ({
         userAgent,
         allow: "/",
         disallow: DISALLOW_PATHS,

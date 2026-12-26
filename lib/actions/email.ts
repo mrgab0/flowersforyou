@@ -294,7 +294,7 @@ export async function listEmailMessages(params: {
   try {
     await dbConnect();
 
-    const accountFilter =
+    const accountFilter: Record<string, unknown> =
       accountEmail && accountEmail !== "all"
         ? {
             $or: [
@@ -378,9 +378,10 @@ export async function listEmailMessages(params: {
       });
     }
 
-    const docs = (await EmailMessage.find(
-      andConditions.length === 1 ? andConditions[0] : { $and: andConditions }
-    )
+    const queryFilter: Record<string, unknown> =
+      andConditions.length === 1 ? andConditions[0] : { $and: andConditions };
+
+    const docs = (await EmailMessage.find(queryFilter)
       .sort({ createdAt: -1 })
       .limit(100)
       .lean()) as unknown as Array<Record<string, unknown>>;

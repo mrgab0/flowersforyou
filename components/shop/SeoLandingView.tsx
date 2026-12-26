@@ -1,7 +1,7 @@
 import Link from "next/link";
 import dbConnect from "@/lib/db";
-import { Product } from "@/lib/models/Product";
 import { SiteConfig } from "@/lib/models/SiteConfig";
+import { fetchLightweightProducts } from "@/lib/seo-products";
 import { ProductCard } from "@/components/shop/ProductCard/ProductCard";
 import { WhatsAppButton } from "@/components/shop/WhatsAppButton/WhatsAppButton";
 import type { SeoLandingConfig } from "@/lib/seo-landings";
@@ -15,35 +15,11 @@ import {
   safeJsonLd,
 } from "@/lib/seo-utils";
 
-const FALLBACK_IMAGE =
-  "https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?auto=format&fit=crop&q=80&w=800";
-
-interface LeanProduct {
-  _id: { toString(): string };
-  name: string;
-  slug: string;
-  price: number;
-  category?: string;
-  description?: string;
-  images?: string[];
-}
-
 export async function SeoLandingView({ config }: { config: SeoLandingConfig }) {
-  await dbConnect();
-
-  let allProducts: LeanProduct[] = [];
+  const allProducts = await fetchLightweightProducts();
   let siteConfig: Record<string, unknown> | null = null;
   try {
-    allProducts = (await Product.find({
-      isDeleted: { $ne: true },
-      isActive: { $ne: false },
-    })
-      .select("name slug price category description images")
-      .lean()) as unknown as LeanProduct[];
-  } catch {
-    allProducts = [];
-  }
-  try {
+    await dbConnect();
     siteConfig = (await SiteConfig.findOne({ key: "global" }).lean()) as Record<string, unknown> | null;
   } catch {
     siteConfig = null;
@@ -180,25 +156,17 @@ export async function SeoLandingView({ config }: { config: SeoLandingConfig }) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
           {displayProducts.length > 0 ? (
-            displayProducts.slice(0, 12).map((product) => {
-              const firstImg = product.images?.[0];
-              const imageSrc = !firstImg
-                ? FALLBACK_IMAGE
-                : firstImg.startsWith("data:")
-                  ? `/api/product-image/${product._id.toString()}`
-                  : firstImg;
-              return (
-                <ProductCard
-                  key={product._id.toString()}
-                  id={product._id.toString()}
-                  name={product.name}
-                  slug={product.slug}
-                  price={product.price}
-                  category={product.category || "Floral Arrangement"}
-                  image={imageSrc}
-                />
-              );
-            })
+            displayProducts.slice(0, 12).map((product) => (
+              <ProductCard
+                key={product._id}
+                id={product._id}
+                name={product.name}
+                slug={product.slug}
+                price={product.price}
+                category={product.category || "Floral Arrangement"}
+                image={product.image}
+              />
+            ))
           ) : (
             <p className="text-gray-500">
               {config.locale === "en"

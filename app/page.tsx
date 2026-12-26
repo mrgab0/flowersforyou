@@ -7,8 +7,8 @@ import { StickyNav } from "@/components/shop/StickyNav";
 import { HeroWithPromo } from "@/components/shop/HeroWithPromo";
 import { CreditCard } from "lucide-react";
 import dbConnect from "@/lib/db";
-import { Product } from "@/lib/models/Product";
 import { SiteConfig } from "@/lib/models/SiteConfig";
+import { fetchLightweightProducts } from "@/lib/seo-products";
 import {
   BUSINESS_INFO,
   HOME_FAQS,
@@ -20,14 +20,10 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  await dbConnect();
-  // Obtenemos solo los productos activos y no eliminados
-  const products = await Product.find({
-    isDeleted: { $ne: true },
-    isActive: { $ne: false },
-  }).lean();
+  const products = await fetchLightweightProducts();
   let siteConfig: Record<string, unknown> | null = null;
   try {
+    await dbConnect();
     siteConfig = (await SiteConfig.findOne({ key: "global" }).lean()) as Record<string, unknown> | null;
   } catch {
     siteConfig = null;
@@ -94,25 +90,17 @@ export default async function Home() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
           {products.length > 0 ? (
-            products.map((product: any) => {
-              const firstImg = product.images?.[0];
-              const imageSrc = !firstImg
-                ? "https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?auto=format&fit=crop&q=80&w=800"
-                : String(firstImg).startsWith("data:")
-                  ? `/api/product-image/${product._id.toString()}`
-                  : firstImg;
-              return (
-                <ProductCard
-                  key={product._id.toString()}
-                  id={product._id.toString()}
-                  name={product.name}
-                  slug={product.slug}
-                  price={product.price}
-                  category={product.category}
-                  image={imageSrc}
-                />
-              );
-            })
+            products.map((product) => (
+              <ProductCard
+                key={product._id}
+                id={product._id}
+                name={product.name}
+                slug={product.slug}
+                price={product.price}
+                category={product.category || "Arreglo Floral"}
+                image={product.image}
+              />
+            ))
           ) : (
             <p className="text-gray-500">No hay productos disponibles por el momento.</p>
           )}

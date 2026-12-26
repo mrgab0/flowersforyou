@@ -22,13 +22,16 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   await dbConnect();
   // Obtenemos solo los productos activos y no eliminados
-  const [products, siteConfig] = await Promise.all([
-    Product.find({
-      isDeleted: { $ne: true },
-      isActive: { $ne: false },
-    }).lean(),
-    SiteConfig.findOne({ key: "global" }).lean().catch(() => null),
-  ]);
+  const products = await Product.find({
+    isDeleted: { $ne: true },
+    isActive: { $ne: false },
+  }).lean();
+  let siteConfig: Record<string, unknown> | null = null;
+  try {
+    siteConfig = (await SiteConfig.findOne({ key: "global" }).lean()) as Record<string, unknown> | null;
+  } catch {
+    siteConfig = null;
+  }
 
   const floristSchema = getLocalBusinessSchema(siteConfig as any);
   const faqSchema = getFaqSchema(HOME_FAQS);

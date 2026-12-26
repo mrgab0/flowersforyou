@@ -31,18 +31,23 @@ interface LeanProduct {
 export async function SeoLandingView({ config }: { config: SeoLandingConfig }) {
   await dbConnect();
 
-  const [rawProducts, siteConfig] = await Promise.all([
-    Product.find({
+  let allProducts: LeanProduct[] = [];
+  let siteConfig: Record<string, unknown> | null = null;
+  try {
+    allProducts = (await Product.find({
       isDeleted: { $ne: true },
       isActive: { $ne: false },
     })
       .select("name slug price category description images")
-      .lean()
-      .catch(() => []),
-    SiteConfig.findOne({ key: "global" }).lean().catch(() => null),
-  ]);
-
-  const allProducts = rawProducts as LeanProduct[];
+      .lean()) as unknown as LeanProduct[];
+  } catch {
+    allProducts = [];
+  }
+  try {
+    siteConfig = (await SiteConfig.findOne({ key: "global" }).lean()) as Record<string, unknown> | null;
+  } catch {
+    siteConfig = null;
+  }
   let displayProducts = allProducts;
 
   if (config.categoryKeywords.length > 0 && allProducts.length > 0) {

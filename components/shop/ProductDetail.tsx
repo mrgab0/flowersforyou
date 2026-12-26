@@ -57,6 +57,16 @@ export const ProductDetail = ({ product }: { product: any }) => {
               <p className="text-gray-600 leading-relaxed text-lg font-light">
                 {product.description}
               </p>
+              {product.description_en && product.description_en.trim().length > 0 && (
+                <div className="mt-6 pt-6 border-t border-gray-100">
+                  <h4 className="font-bold text-sm uppercase tracking-wider text-gray-500 mb-2">
+                    English Description
+                  </h4>
+                  <p className="text-gray-600 leading-relaxed text-base font-light">
+                    {product.description_en}
+                  </p>
+                </div>
+              )}
             </div>
 
             <div className="mt-auto">

@@ -36,13 +36,16 @@ export const metadata: Metadata = constructMetadata({
 
 export default async function HomeEn() {
   await dbConnect();
-  const [products, siteConfig] = await Promise.all([
-    Product.find({
-      isDeleted: { $ne: true },
-      isActive: { $ne: false },
-    }).lean(),
-    SiteConfig.findOne({ key: "global" }).lean().catch(() => null),
-  ]);
+  const products = await Product.find({
+    isDeleted: { $ne: true },
+    isActive: { $ne: false },
+  }).lean();
+  let siteConfig: Record<string, unknown> | null = null;
+  try {
+    siteConfig = (await SiteConfig.findOne({ key: "global" }).lean()) as Record<string, unknown> | null;
+  } catch {
+    siteConfig = null;
+  }
 
   const floristSchema = getLocalBusinessSchema(siteConfig as any);
   const faqSchema = getFaqSchema(HOME_FAQS_EN);

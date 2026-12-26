@@ -29,7 +29,7 @@ export async function generateMetadata({
     isActive: { $ne: false },
   })
     .select("name slug description description_en images price category seo")
-    .lean()) as {
+    .lean()) as unknown as {
     name?: string;
     slug?: string;
     description?: string;

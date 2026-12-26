@@ -36,7 +36,7 @@ export async function GET() {
       isActive: { $ne: false },
     })
       .select("name slug sku description description_en price images stock category")
-      .lean()) as FeedProduct[];
+      .lean()) as unknown as FeedProduct[];
 
     itemsXml = products
       .filter((product) => Boolean(product.slug && product.name && Number.isFinite(Number(product.price))))

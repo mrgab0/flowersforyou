@@ -63,7 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .lean();
 
     const productEntries: MetadataRoute.Sitemap = (
-      products as Array<{ slug?: string; createdAt?: Date }>
+      products as unknown as Array<{ slug?: string; createdAt?: Date }>
     )
       .filter((product): product is { slug: string; createdAt?: Date } =>
         Boolean(product.slug)

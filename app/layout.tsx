@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import { CookieConsent } from "@/components/CookieConsent";
 import { CartProvider } from "@/components/shop/Cart/CartContext";
@@ -90,6 +91,8 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const gaId = process.env.NEXT_PUBLIC_GA_ID;
+
   return (
     <html lang="es">
       <head>
@@ -97,6 +100,20 @@ export default function RootLayout({
         <link rel="icon" href="/logo.jpg" />
       </head>
       <body className="font-sans antialiased">
+        {gaId ? (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga4-init" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${gaId}');`}
+            </Script>
+          </>
+        ) : null}
         <header className="p-4 bg-white shadow-sm">
           <div className="container mx-auto">
             <a href="/" aria-label={BUSINESS_INFO.name}>

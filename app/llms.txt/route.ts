@@ -26,7 +26,7 @@ export async function GET() {
   for (const option of DEFAULT_DELIVERY_OPTIONS) {
     const priceLabel = option.extraPrice > 0 ? `$${option.extraPrice.toFixed(2)} USD` : "Gratis ($0.00)";
     lines.push(
-      `- ${option.title.replace(/[^\p{L}\p{N}\s/$().,:-]/gu, "").trim()}: ${priceLabel} — ${option.estimatedTimeLabel}. ${option.description}`
+      `- ${option.title.replace(/[^\x20-\x7E\u00C0-\u024F]/g, "").trim()}: ${priceLabel} — ${option.estimatedTimeLabel}. ${option.description}`
     );
   }
 

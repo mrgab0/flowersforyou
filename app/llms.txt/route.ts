@@ -39,6 +39,7 @@ export async function GET() {
   lines.push(`- [Roses Delivery Houston (EN)](${SITE_URL}/en/roses-delivery-houston)`);
   lines.push(`- [Funeral & Sympathy Flowers Houston (EN)](${SITE_URL}/en/funeral-sympathy-flowers-houston)`);
   lines.push(`- [Sitemap XML](${SITE_URL}/sitemap.xml)`);
+  lines.push(`- [Google Merchant Center Feed](${SITE_URL}/merchant-feed.xml)`);
 
   try {
     await dbConnect();

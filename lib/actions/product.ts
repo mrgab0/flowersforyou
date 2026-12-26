@@ -6,6 +6,30 @@ import { Product, slugify } from "@/lib/models/Product";
 import { Order } from "@/lib/models/Order";
 import { Addon } from "@/lib/models/Addon";
 import { revalidatePath } from "next/cache";
+import { notifyIndexNow } from "@/lib/indexnow";
+
+function revalidateSeoRoutes(slugs: Array<string | undefined> = []) {
+  const routes = [
+    "/",
+    "/es",
+    "/en",
+    "/delivery-houston",
+    "/en/same-day-flower-delivery-houston",
+    "/en/roses-delivery-houston",
+    "/en/funeral-sympathy-flowers-houston",
+    "/sitemap.xml",
+    "/llms.txt",
+    ...slugs
+      .filter((slug): slug is string => Boolean(slug))
+      .map((slug) => `/productos/${slug}`),
+  ];
+
+  for (const route of routes) {
+    revalidatePath(route);
+  }
+
+  void notifyIndexNow(routes);
+}
 
 // --- PRODUCT ACTIONS ---
 
@@ -130,12 +154,7 @@ export async function createProduct(formData: FormData) {
 
     const saved = await newProduct.save();
     revalidatePath("/admin/productos");
-    revalidatePath("/");
-    revalidatePath("/es");
-    revalidatePath("/en");
-    if (saved.slug) {
-      revalidatePath(`/productos/${saved.slug}`);
-    }
+    revalidateSeoRoutes([saved.slug]);
     return { success: true, id: saved._id.toString(), slug: saved.slug };
   } catch (error: unknown) {
     console.error("Error al crear:", error);
@@ -318,15 +337,10 @@ export async function updateProduct(id: string, formData: FormData) {
 
     revalidatePath("/admin/productos");
     revalidatePath(`/admin/productos/editar/${id}`);
-    revalidatePath("/");
-    revalidatePath("/es");
-    revalidatePath("/en");
-    if (existing.slug) {
-      revalidatePath(`/productos/${existing.slug}`);
-    }
-    if (updated.slug && updated.slug !== existing.slug) {
-      revalidatePath(`/productos/${updated.slug}`);
-    }
+    revalidateSeoRoutes([
+      existing.slug,
+      updated.slug !== existing.slug ? updated.slug : undefined,
+    ]);
 
     return { success: true, id: updated._id.toString(), slug: updated.slug };
   } catch (error: unknown) {
@@ -362,12 +376,7 @@ export async function deleteProduct(id: string) {
   ).lean<{ slug?: string }>();
   revalidatePath("/admin/productos");
   revalidatePath("/admin/papelera");
-  revalidatePath("/");
-  revalidatePath("/es");
-  revalidatePath("/en");
-  if (deleted?.slug) {
-    revalidatePath(`/productos/${deleted.slug}`);
-  }
+  revalidateSeoRoutes([deleted?.slug]);
 }
 
 // --- CARGA MASIVA DE PRODUCTOS ---

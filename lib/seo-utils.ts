@@ -51,6 +51,29 @@ export const HOME_FAQS: SeoFaqItem[] = [
   },
 ];
 
+export const HOME_FAQS_EN: SeoFaqItem[] = [
+  {
+    question: "How much is flower delivery in Houston and how fast is it?",
+    answer:
+      "Flowers For You LLC offers three delivery speeds in Houston, TX: Standard within 3 hours ($25), Priority Express within 1 hour ($35), and VIP Express in 30 to 45 minutes ($40). Free in-store pickup is also available at 6705 Fairway Dr., Houston, TX 77087.",
+  },
+  {
+    question: "Where is Flowers For You LLC located?",
+    answer:
+      "Our floral boutique is located at 6705 Fairway Dr., Houston, TX 77087, serving Houston and nearby neighborhoods including Downtown Houston, Medical Center, Houston Heights, and Spring Branch.",
+  },
+  {
+    question: "What payment methods do you accept?",
+    answer:
+      "We accept Zelle and Cash for online orders and in-store pickup. After placing your order you receive payment instructions and confirmation by email.",
+  },
+  {
+    question: "Do you offer same-day flower delivery in Houston, TX?",
+    answer:
+      "Yes. We provide same-day delivery across Houston starting at 30 to 45 minutes (VIP Express), 1 hour (Priority), and up to 3 hours (Standard). For custom bouquets or urgent orders, message us on WhatsApp at +1 (657) 698-8586.",
+  },
+];
+
 export interface SeoProductInput {
   _id?: { toString(): string } | string;
   name: string;
@@ -235,6 +258,45 @@ export function getProductSchema(product: SeoProductInput) {
 }
 
 /**
+ * Schema Service para páginas de entrega y servicios florales locales.
+ */
+export function getServiceSchema({
+  name,
+  description,
+  url,
+  serviceType,
+}: {
+  name: string;
+  description: string;
+  url: string;
+  serviceType: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name,
+    description,
+    serviceType,
+    url,
+    provider: {
+      "@type": "Florist",
+      "@id": `${SITE_URL}/#florist`,
+      name: BUSINESS_INFO.name,
+      url: SITE_URL,
+      telephone: BUSINESS_INFO.phone,
+    },
+    areaServed: {
+      "@type": "City",
+      name: "Houston",
+      containedInPlace: {
+        "@type": "State",
+        name: "Texas",
+      },
+    },
+  };
+}
+
+/**
  * Helper para generar Metadata dinámica en Next.js con canonical, OG y Twitter.
  */
 export function constructMetadata({
@@ -243,12 +305,14 @@ export function constructMetadata({
   image,
   path = "/",
   languages,
+  locale = "es_US",
 }: {
   title: string;
   description: string;
   image?: string;
   path?: string;
   languages?: Record<string, string>;
+  locale?: "es_US" | "en_US";
 }): Metadata {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const canonicalUrl = `${SITE_URL}${normalizedPath}`;
@@ -268,7 +332,7 @@ export function constructMetadata({
       siteName: BUSINESS_INFO.name,
       images: [{ url: ogImageUrl, alt: title }],
       type: "website",
-      locale: "es_US",
+      locale,
     },
     twitter: {
       card: "summary_large_image",

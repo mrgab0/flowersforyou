@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ProductCard } from "@/components/shop/ProductCard/ProductCard";
 import { WhatsAppButton } from "@/components/shop/WhatsAppButton/WhatsAppButton";
 import { LoginButton } from "@/components/LoginButton";
@@ -107,6 +108,47 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* Enlaces internos SEO (profundidad de rastreo = 1) */}
+      <section className="container mx-auto px-6 pb-12">
+        <div className="max-w-4xl mx-auto bg-white rounded-3xl p-8 border border-gray-100 shadow-sm">
+          <h2 className="text-2xl font-serif font-bold text-[#1A1C1C] mb-4">
+            Servicios de entrega de flores en Houston
+          </h2>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/delivery-houston"
+              className="text-sm font-semibold text-[#1A1C1C] bg-[#F9F9F9] hover:bg-[#FF97A4] hover:text-white px-4 py-2 rounded-full transition-colors"
+            >
+              Flores a Domicilio Houston
+            </Link>
+            <Link
+              href="/en"
+              className="text-sm font-semibold text-[#1A1C1C] bg-[#F9F9F9] hover:bg-[#FF97A4] hover:text-white px-4 py-2 rounded-full transition-colors"
+            >
+              English Store (Houston Florist)
+            </Link>
+            <Link
+              href="/en/same-day-flower-delivery-houston"
+              className="text-sm font-semibold text-[#1A1C1C] bg-[#F9F9F9] hover:bg-[#FF97A4] hover:text-white px-4 py-2 rounded-full transition-colors"
+            >
+              Same-Day Flower Delivery Houston
+            </Link>
+            <Link
+              href="/en/roses-delivery-houston"
+              className="text-sm font-semibold text-[#1A1C1C] bg-[#F9F9F9] hover:bg-[#FF97A4] hover:text-white px-4 py-2 rounded-full transition-colors"
+            >
+              Roses Delivery Houston
+            </Link>
+            <Link
+              href="/en/funeral-sympathy-flowers-houston"
+              className="text-sm font-semibold text-[#1A1C1C] bg-[#F9F9F9] hover:bg-[#FF97A4] hover:text-white px-4 py-2 rounded-full transition-colors"
+            >
+              Funeral &amp; Sympathy Flowers
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* FAQ Section (SEO & GEO) */}
       <section id="preguntas-frecuentes" className="container mx-auto px-6 pb-20">
         <div className="max-w-4xl mx-auto bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-gray-100">
@@ -165,7 +207,7 @@ export default async function Home() {
               <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Aceptamos:</span>
               <div className="flex gap-3 text-white">
                 <CreditCard size={24} strokeWidth={1.5} />
-                <span className="text-xs font-semibold">Visa • MC • Amex • Discover</span>
+                <span className="text-xs font-semibold">Zelle • Efectivo</span>
               </div>
             </div>
           </div>

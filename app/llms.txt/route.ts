@@ -31,9 +31,13 @@ export async function GET() {
   }
 
   lines.push("", "## Páginas principales");
-  lines.push(`- [Inicio / Catálogo](${SITE_URL}/)`);
+  lines.push(`- [Inicio / Catálogo (ES)](${SITE_URL}/)`);
   lines.push(`- [Versión Español](${SITE_URL}/es)`);
-  lines.push(`- [English Version](${SITE_URL}/en)`);
+  lines.push(`- [Houston Florist (EN)](${SITE_URL}/en)`);
+  lines.push(`- [Flores a Domicilio Houston (ES)](${SITE_URL}/delivery-houston)`);
+  lines.push(`- [Same-Day Flower Delivery Houston (EN)](${SITE_URL}/en/same-day-flower-delivery-houston)`);
+  lines.push(`- [Roses Delivery Houston (EN)](${SITE_URL}/en/roses-delivery-houston)`);
+  lines.push(`- [Funeral & Sympathy Flowers Houston (EN)](${SITE_URL}/en/funeral-sympathy-flowers-houston)`);
   lines.push(`- [Sitemap XML](${SITE_URL}/sitemap.xml)`);
 
   try {

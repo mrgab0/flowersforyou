@@ -49,7 +49,7 @@ export const StickyNav = () => {
         style={{ fontWeight: 800 }}
       >
         <Link href="/" className="px-8 py-4 border-r-2 border-[#FF97A4] hover:bg-[#FF97A4]/20 transition-colors">Inicio</Link>
-        <Link href="/#productos" className="px-8 py-4 border-r-2 border-[#FF97A4] hover:bg-[#FF97A4]/20 transition-colors">Productos</Link>
+        <Link href="/#catalogo" className="px-8 py-4 border-r-2 border-[#FF97A4] hover:bg-[#FF97A4]/20 transition-colors">Productos</Link>
         <Link href="/nosotros" className="px-8 py-4 border-r-2 border-[#FF97A4] hover:bg-[#FF97A4]/20 transition-colors">Nosotros</Link>
         <Link href="/contacto" className="px-8 py-4 border-r-2 border-[#FF97A4] hover:bg-[#FF97A4]/20 transition-colors">Contacto</Link>
         <Link href="/checkout" className="px-8 py-4 hover:bg-[#FF97A4]/20 transition-colors">Carrito</Link>

@@ -45,6 +45,8 @@ export async function GET() {
   lines.push(`- [Sitemap XML](${SITE_URL}/sitemap.xml)`);
   lines.push(`- [Google Merchant Center Feed](${SITE_URL}/merchant-feed.xml)`);
   lines.push(`- [Política de Devoluciones](${SITE_URL}/politica-devoluciones)`);
+  lines.push(`- [Contacto](${SITE_URL}/contacto)`);
+  lines.push(`- [Nosotros](${SITE_URL}/nosotros)`);
 
   try {
     await dbConnect();

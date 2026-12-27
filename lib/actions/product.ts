@@ -17,6 +17,10 @@ function revalidateSeoRoutes(slugs: Array<string | undefined> = []) {
     "/en/same-day-flower-delivery-houston",
     "/en/roses-delivery-houston",
     "/en/funeral-sympathy-flowers-houston",
+    "/en/medical-center-florist-houston",
+    "/en/spring-branch-florist-houston",
+    "/en/downtown-houston-flower-shop",
+    "/en/houston-heights-florist",
     "/sitemap.xml",
     "/llms.txt",
     ...slugs

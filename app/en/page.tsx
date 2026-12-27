@@ -155,6 +155,30 @@ export default async function HomeEn() {
               Funeral &amp; Sympathy Flowers Houston
             </Link>
             <Link
+              href="/en/medical-center-florist-houston"
+              className="text-sm font-semibold text-[#1A1C1C] bg-[#F9F9F9] hover:bg-[#FF97A4] hover:text-white px-4 py-2 rounded-full transition-colors"
+            >
+              Medical Center Florist
+            </Link>
+            <Link
+              href="/en/spring-branch-florist-houston"
+              className="text-sm font-semibold text-[#1A1C1C] bg-[#F9F9F9] hover:bg-[#FF97A4] hover:text-white px-4 py-2 rounded-full transition-colors"
+            >
+              Spring Branch Florist
+            </Link>
+            <Link
+              href="/en/downtown-houston-flower-shop"
+              className="text-sm font-semibold text-[#1A1C1C] bg-[#F9F9F9] hover:bg-[#FF97A4] hover:text-white px-4 py-2 rounded-full transition-colors"
+            >
+              Downtown Houston Flower Shop
+            </Link>
+            <Link
+              href="/en/houston-heights-florist"
+              className="text-sm font-semibold text-[#1A1C1C] bg-[#F9F9F9] hover:bg-[#FF97A4] hover:text-white px-4 py-2 rounded-full transition-colors"
+            >
+              Houston Heights Florist
+            </Link>
+            <Link
               href="/es"
               className="text-sm font-semibold text-[#1A1C1C] bg-[#F9F9F9] hover:bg-[#FF97A4] hover:text-white px-4 py-2 rounded-full transition-colors"
             >

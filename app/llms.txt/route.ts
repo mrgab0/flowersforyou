@@ -38,6 +38,10 @@ export async function GET() {
   lines.push(`- [Same-Day Flower Delivery Houston (EN)](${SITE_URL}/en/same-day-flower-delivery-houston)`);
   lines.push(`- [Roses Delivery Houston (EN)](${SITE_URL}/en/roses-delivery-houston)`);
   lines.push(`- [Funeral & Sympathy Flowers Houston (EN)](${SITE_URL}/en/funeral-sympathy-flowers-houston)`);
+  lines.push(`- [Houston Medical Center Florist (EN)](${SITE_URL}/en/medical-center-florist-houston)`);
+  lines.push(`- [Spring Branch Florist Houston (EN)](${SITE_URL}/en/spring-branch-florist-houston)`);
+  lines.push(`- [Downtown Houston Flower Shop (EN)](${SITE_URL}/en/downtown-houston-flower-shop)`);
+  lines.push(`- [Houston Heights Florist (EN)](${SITE_URL}/en/houston-heights-florist)`);
   lines.push(`- [Sitemap XML](${SITE_URL}/sitemap.xml)`);
   lines.push(`- [Google Merchant Center Feed](${SITE_URL}/merchant-feed.xml)`);
   lines.push(`- [Política de Devoluciones](${SITE_URL}/politica-devoluciones)`);

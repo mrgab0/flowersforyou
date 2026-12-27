@@ -281,4 +281,220 @@ export const SEO_LANDINGS: Record<string, SeoLandingConfig> = {
       { label: "Flores a Domicilio Houston (ES)", href: "/delivery-houston" },
     ],
   },
+
+  medicalCenterEn: {
+    path: "/en/medical-center-florist-houston",
+    locale: "en",
+    metaTitle: "Houston Medical Center Florist | Methodist Hospital Delivery",
+    metaDescription:
+      "Same-day flower delivery to Texas Medical Center and Houston Methodist Hospital. Fresh bouquets from $25 Standard, $35 Priority, or $40 VIP Express (30–45 min).",
+    serviceType: "Hospital Flower Delivery",
+    eyebrow: "Texas Medical Center · 77030",
+    h1: "Houston Medical Center Florist",
+    intro:
+      "Send fresh flowers and thoughtful bouquets directly to Texas Medical Center, Houston Methodist Hospital, and surrounding 77030 addresses with same-day delivery from Flowers For You LLC.",
+    ctaLabel: "Shop bouquets for delivery",
+    secondaryCtaLabel: "Hospital delivery on WhatsApp",
+    secondaryCtaHref: "https://wa.me/16576988586",
+    highlightsTitle: "Same-day delivery rates to Medical Center",
+    highlights: DELIVERY_HIGHLIGHTS_EN,
+    areasTitle: "Hospitals & nearby Houston areas served",
+    areas: [
+      "Texas Medical Center (77030)",
+      "Houston Methodist Hospital",
+      "Memorial Hermann area",
+      "MD Anderson area",
+      "Museum District",
+      "Downtown Houston (77002)",
+    ],
+    zipCodes: ["77030", "77004", "77025", "77002", "77087"],
+    catalogTitle: "Popular arrangements for Texas Medical Center delivery",
+    categoryKeywords: [],
+    faqsTitle: "Medical Center flower delivery FAQ",
+    faqs: [
+      {
+        question: "Do you deliver flowers near Houston Methodist Hospital?",
+        answer:
+          "Yes. Flowers For You LLC delivers the same day to Texas Medical Center (77030) and Houston Methodist Hospital areas in 3 hours ($25), 1 hour ($35), or 30–45 minutes VIP Express ($40). Include the recipient's full name and room or building instructions at checkout.",
+      },
+      {
+        question: "Can I order same-day get-well or sympathy flowers?",
+        answer:
+          "Yes. Every active bouquet in our catalog is eligible for same-day delivery across Houston, and you can also coordinate custom notes or arrangements via WhatsApp at +1 (657) 698-8586.",
+      },
+      {
+        question: "What payment methods do you accept?",
+        answer:
+          "We accept Zelle and Cash for online orders and free pickup at 6705 Fairway Dr., Houston, TX 77087.",
+      },
+    ],
+    relatedLinks: [
+      { label: "Houston Florist Home (EN)", href: "/en" },
+      { label: "Same-Day Flower Delivery", href: "/en/same-day-flower-delivery-houston" },
+      { label: "Funeral & Sympathy Flowers", href: "/en/funeral-sympathy-flowers-houston" },
+      { label: "Downtown Houston Flower Shop", href: "/en/downtown-houston-flower-shop" },
+    ],
+  },
+
+  springBranchEn: {
+    path: "/en/spring-branch-florist-houston",
+    locale: "en",
+    metaTitle: "Spring Branch Florist Houston, TX | Same-Day Delivery",
+    metaDescription:
+      "Boutique Spring Branch florist serving Houston, TX with fresh roses and handcrafted bouquets. Same-day delivery in 30–45 min VIP, 1h, or 3h from $25.",
+    serviceType: "Local Florist Delivery",
+    eyebrow: "Spring Branch · Houston, TX",
+    h1: "Spring Branch Florist in Houston, TX",
+    intro:
+      "Looking for a Spring Branch florist in Houston, Texas? Flowers For You LLC delivers luxury rose bouquets and fresh floral arrangements across Spring Branch, Memorial, and West Houston the same day.",
+    ctaLabel: "Shop fresh bouquets",
+    secondaryCtaLabel: "Order via WhatsApp",
+    secondaryCtaHref: "https://wa.me/16576988586",
+    highlightsTitle: "Delivery rates to Spring Branch & West Houston",
+    highlights: DELIVERY_HIGHLIGHTS_EN,
+    areasTitle: "Spring Branch & West Houston areas served",
+    areas: [
+      "Spring Branch East & West",
+      "Memorial / 77024",
+      "Galleria / 77056 & 77057",
+      "Houston Heights (77008)",
+      "77079 & 77077",
+      "77092 & 77084",
+    ],
+    zipCodes: ["77024", "77056", "77057", "77077", "77079", "77084", "77092", "77008"],
+    catalogTitle: "Bouquets ready for Spring Branch delivery",
+    categoryKeywords: [],
+    faqsTitle: "Spring Branch flower delivery FAQ",
+    faqs: [
+      {
+        question: "How fast can you deliver flowers to Spring Branch, Houston?",
+        answer:
+          "We deliver to Spring Branch and surrounding West Houston ZIP codes the same day: Standard in 3 hours ($25), Priority in 1 hour ($35), or VIP Express in 30–45 minutes ($40).",
+      },
+      {
+        question: "Can I order rose bouquets or custom arrangements?",
+        answer:
+          "Yes. Browse our live catalog online or message +1 (657) 698-8586 on WhatsApp for custom rose counts, colors, or gift add-ons.",
+      },
+      {
+        question: "Do you offer free pickup?",
+        answer:
+          "Yes. Free in-store pickup is available at 6705 Fairway Dr., Houston, TX 77087. Payments accepted: Zelle and Cash.",
+      },
+    ],
+    relatedLinks: [
+      { label: "Houston Florist Home (EN)", href: "/en" },
+      { label: "Roses Delivery Houston", href: "/en/roses-delivery-houston" },
+      { label: "Houston Heights Florist", href: "/en/houston-heights-florist" },
+      { label: "Same-Day Flower Delivery", href: "/en/same-day-flower-delivery-houston" },
+    ],
+  },
+
+  downtownHoustonEn: {
+    path: "/en/downtown-houston-flower-shop",
+    locale: "en",
+    metaTitle: "Flower Shop Downtown Houston, TX | Same-Day Delivery",
+    metaDescription:
+      "Handcrafted flowers delivered to Downtown Houston (77002). Luxury rose bouquets and corporate gifts with same-day delivery from $25 or free pickup at 6705 Fairway Dr.",
+    serviceType: "Downtown Houston Flower Delivery",
+    eyebrow: "Downtown Houston · 77002",
+    h1: "Flower Shop Serving Downtown Houston, TX",
+    intro:
+      "Send fresh roses, luxury bouquets, and same-day floral arrangements directly to offices, hotels, apartments, and events in Downtown Houston (77002) from Flowers For You LLC.",
+    ctaLabel: "Browse Downtown delivery catalog",
+    secondaryCtaLabel: "Order via WhatsApp",
+    secondaryCtaHref: "https://wa.me/16576988586",
+    highlightsTitle: "Same-day delivery rates to Downtown Houston",
+    highlights: DELIVERY_HIGHLIGHTS_EN,
+    areasTitle: "Downtown & central Houston neighborhoods served",
+    areas: [
+      "Downtown Houston (77002)",
+      "Midtown Houston",
+      "East Downtown (EaDo)",
+      "Texas Medical Center (77030)",
+      "Houston Heights (77008)",
+      "Southeast Houston (77087)",
+    ],
+    zipCodes: ["77002", "77003", "77004", "77008", "77030", "77087"],
+    catalogTitle: "Best-selling bouquets for Downtown Houston",
+    categoryKeywords: [],
+    faqsTitle: "Downtown Houston flower shop FAQ",
+    faqs: [
+      {
+        question: "Do you deliver to offices and hotels in Downtown Houston?",
+        answer:
+          "Yes. We deliver directly to Downtown Houston (77002) offices, hotels, and residences the same day: Standard ($25, 3h), Priority ($35, 1h), and VIP Express ($40, 30–45 min). Add lobby or reception details at checkout.",
+      },
+      {
+        question: "Are luxury rose bouquets available for same-day delivery?",
+        answer:
+          "Yes. All active bouquets in our catalog are handcrafted fresh in Houston and available for same-day delivery or free pickup at 6705 Fairway Dr., Houston, TX 77087.",
+      },
+      {
+        question: "How can I pay for my order?",
+        answer:
+          "We accept Zelle and Cash for online orders and in-store pickup.",
+      },
+    ],
+    relatedLinks: [
+      { label: "Houston Florist Home (EN)", href: "/en" },
+      { label: "Medical Center Florist", href: "/en/medical-center-florist-houston" },
+      { label: "Roses Delivery Houston", href: "/en/roses-delivery-houston" },
+      { label: "Same-Day Flower Delivery", href: "/en/same-day-flower-delivery-houston" },
+    ],
+  },
+
+  houstonHeightsEn: {
+    path: "/en/houston-heights-florist",
+    locale: "en",
+    metaTitle: "Houston Heights Florist (77008) | Same-Day Flower Delivery",
+    metaDescription:
+      "Boutique florist delivering fresh roses and luxury arrangements to Houston Heights (77008). Same-day delivery in 30–45 min VIP, 1h Priority, or 3h Standard from $25.",
+    serviceType: "Houston Heights Flower Delivery",
+    eyebrow: "Houston Heights · 77008",
+    h1: "Houston Heights Florist & Flower Delivery",
+    intro:
+      "Discover modern boutique flower arrangements delivered right to Houston Heights (77008) the same day. Flowers For You LLC crafts fresh rose bouquets, sunflower arrangements, and gift boxes for every occasion.",
+    ctaLabel: "Shop Houston Heights delivery",
+    secondaryCtaLabel: "Custom order on WhatsApp",
+    secondaryCtaHref: "https://wa.me/16576988586",
+    highlightsTitle: "Same-day delivery rates to Houston Heights",
+    highlights: DELIVERY_HIGHLIGHTS_EN,
+    areasTitle: "Heights & nearby Houston areas served",
+    areas: [
+      "Houston Heights (77008)",
+      "Washington Corridor",
+      "Garden Oaks / 77092",
+      "Downtown Houston (77002)",
+      "Spring Branch",
+      "Galleria / 77056 & 77057",
+    ],
+    zipCodes: ["77008", "77007", "77009", "77092", "77002", "77056", "77057"],
+    catalogTitle: "Popular arrangements for Houston Heights",
+    categoryKeywords: [],
+    faqsTitle: "Houston Heights florist FAQ",
+    faqs: [
+      {
+        question: "Do you offer same-day flower delivery in Houston Heights (77008)?",
+        answer:
+          "Yes. Flowers For You LLC delivers to Houston Heights and nearby ZIP codes (77008, 77007, 77009, 77092) the same day: Standard ($25, 3h), Priority ($35, 1h), and VIP Express ($40, 30–45 min).",
+      },
+      {
+        question: "Can I add chocolates, balloons, or a custom note?",
+        answer:
+          "Yes. Available add-ons can be selected directly on each product page, or message us on WhatsApp at +1 (657) 698-8586 for custom requests.",
+      },
+      {
+        question: "Where is your floral shop located?",
+        answer:
+          "Our boutique is at 6705 Fairway Dr., Houston, TX 77087, with free in-store pickup. We accept Zelle and Cash.",
+      },
+    ],
+    relatedLinks: [
+      { label: "Houston Florist Home (EN)", href: "/en" },
+      { label: "Roses Delivery Houston", href: "/en/roses-delivery-houston" },
+      { label: "Spring Branch Florist", href: "/en/spring-branch-florist-houston" },
+      { label: "Same-Day Flower Delivery", href: "/en/same-day-flower-delivery-houston" },
+    ],
+  },
 };
